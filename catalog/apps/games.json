@@ -3,8 +3,8 @@
   "package": "eu.seidl.games",
   "name": "Seidl Games",
   "summary": {
-    "en": "Small games for the family, on one phone, in the Seidl look.",
-    "de": "Kleine Spiele für die Familie, an einem Telefon, im Seidl-Look."
+    "en": "Ten games for up to four people, on one device or on up to four phones at the table, fully offline.",
+    "de": "Zehn Spiele für bis zu vier Leute, an einem Gerät oder auf bis zu vier Handys am Tisch, ganz ohne Internet."
   },
   "repo": "../SeidlGames",
   "build": {
