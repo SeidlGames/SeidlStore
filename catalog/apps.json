@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-13T12:45:54Z",
+  "updated": "2026-12-13T12:55:07Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
     {
@@ -41,6 +41,26 @@
       "changelog": {
         "en": "A border around the screen now shows whose turn it is, and foldables and tablets get boards side by side and a table mode. New: Tic Tac Toe “Stacking”, Search Grid “Wraparound”, animal pictures in Pairs and a rolling die.",
         "de": "Ein Rand um den Bildschirm zeigt jetzt, wer dran ist; Foldables und Tablets bekommen Bretter nebeneinander und einen Tischmodus. Neu: Tic Tac Toe „Stapeln“, Suchgitter „Rundum“, Tierbilder in Paarweise und ein rollender Würfel."
+      }
+    },
+    {
+      "id": "habits",
+      "package": "eu.seidl.habits",
+      "name": "Seidl Habits",
+      "summary": {
+        "en": "Your habits, one list, one tap a day. A home-screen widget keeps the streak in sight.",
+        "de": "Deine Gewohnheiten, eine Liste, ein Tippen am Tag. Ein Widget behält die Serie im Blick."
+      },
+      "versionName": "1.1.0",
+      "versionCode": 2,
+      "minSdk": 33,
+      "size": 4340310,
+      "sha256": "1969cd43c5303cdeb1a1da21e35474eacd0e8b9baf09cc333a8267034b829f80",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/habits-v1.1.0/SeidlHabits-1.1.0-2.apk",
+      "released": "2026-12-13",
+      "changelog": {
+        "en": "First release in the Seidl Store. New since 1.0: list and detail side by side on the Fold's inner screen, a backup file, and colour and opacity for the widget.",
+        "de": "Erste Fassung im Seidl Store. Neu seit 1.0: Liste und Details nebeneinander auf dem Innendisplay des Fold, eine Sicherungsdatei, Farbe und Deckkraft für das Widget."
       }
     },
     {
