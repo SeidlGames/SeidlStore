@@ -37,7 +37,16 @@
     <string name="error_checksum">Der Download passte nicht zum Katalog und wurde verworfen.</string>
     <string name="error_signer">Die Datei ist nicht mit dem Seidl-Schlüssel signiert und wurde nicht installiert.</string>
     <string name="error_install">Android hat sie nicht installiert. Wenn ein anderer Store diese App installiert hat, zuerst deinstallieren.</string>
+    <string name="error_blocked_samsung">Von Samsungs Automatischer Sperre blockiert. Unter Sicherheit und Datenschutz ausschalten, dann noch einmal tippen.</string>
+    <string name="error_blocked">Dieses Telefon hat die Installation blockiert (eine Sicherheitseinstellung oder eine Arbeitsrichtlinie).</string>
     <string name="error_not_allowed">Zuerst das Installieren aus dem Seidl Store erlauben (Einstellungen).</string>
+
+    <!-- Der Hinweis nach einer blockierten Installation -->
+    <string name="blocked_title">Installieren ist blockiert</string>
+    <string name="blocked_text_samsung">Samsungs Automatische Sperre lässt nur den Galaxy Store und Google Play Apps installieren. Unter Sicherheit und Datenschutz ausschalten, für Updates von selbst auch das Wiedereinschalten nach 30 Minuten, dann noch einmal versuchen.</string>
+    <string name="blocked_text">Dieses Telefon hat die letzte Installation abgelehnt. Updates warten, bis wieder eine klappt.</string>
+    <string name="blocked_open">Einstellung öffnen</string>
+    <string name="try_again">Noch einmal versuchen</string>
 
     <!-- Die Seite einer App -->
     <string name="whats_new">Neu in %1$s</string>
@@ -63,6 +72,8 @@
     <string name="settings_notify_allowed">Erlaubt: eine Meldung, wenn Updates da sind oder ein Tippen brauchen.</string>
     <string name="settings_notify_blocked">Aus: Sie erfahren nichts von Updates.</string>
     <string name="turn_on">Einschalten</string>
+    <string name="settings_blocker_title">Automatische Sperre (Samsung)</string>
+    <string name="settings_blocker_text">Lässt nur den Galaxy Store und Google Play Apps installieren. Für Updates von selbst ausschalten, samt dem Wiedereinschalten nach 30 Minuten.</string>
 
     <!-- Info -->
     <string name="about_version">Version %1$s</string>
@@ -87,4 +98,7 @@
     </plurals>
     <string name="notify_finish_title">%1$s fertig installieren</string>
     <string name="notify_finish_text">Tippen, um die Installation zu bestätigen.</string>
+    <string name="notify_blocked_title">Updates sind blockiert</string>
+    <string name="notify_blocked_text_samsung">Samsungs Automatische Sperre ausschalten, dann den Seidl Store öffnen: %1$s</string>
+    <string name="notify_blocked_text">Dieses Telefon blockiert Installationen aus dem Seidl Store. Den Store öffnen: %1$s</string>
 </resources>

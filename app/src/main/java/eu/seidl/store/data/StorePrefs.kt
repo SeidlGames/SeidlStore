@@ -59,12 +59,28 @@ class StorePrefs(context: Context) {
         get() = prefs.getBoolean(KEY_NOTIFICATIONS_ASKED, false)
         set(value) = prefs.edit { putBoolean(KEY_NOTIFICATIONS_ASKED, value) }
 
+    /**
+     * When the phone itself last refused an install (Samsung's Automatische Sperre, a policy),
+     * epoch millis; 0 = not since the last install that worked. While set, the background check
+     * announces updates instead of trying to install them.
+     */
+    var installBlockedAt: Long
+        get() = prefs.getLong(KEY_INSTALL_BLOCKED_AT, 0L)
+        set(value) = prefs.edit { putLong(KEY_INSTALL_BLOCKED_AT, value) }
+
+    /** Debug builds only: pretend to be a Samsung phone (the Automatische Sperre texts and buttons). */
+    var debugSamsung: Boolean
+        get() = prefs.getBoolean(KEY_DEBUG_SAMSUNG, false)
+        set(value) = prefs.edit { putBoolean(KEY_DEBUG_SAMSUNG, value) }
+
     private companion object {
         const val KEY_BACKGROUND_CHECK = "background_check"
         const val KEY_AUTO_INSTALL = "auto_install"
         const val KEY_CATALOG = "catalog_json"
         const val KEY_LAST_CHECK = "last_check"
         const val KEY_NOTIFICATIONS_ASKED = "notifications_asked"
+        const val KEY_INSTALL_BLOCKED_AT = "install_blocked_at"
         const val KEY_DEBUG_URL = "debug_catalog_url"
+        const val KEY_DEBUG_SAMSUNG = "debug_samsung"
     }
 }

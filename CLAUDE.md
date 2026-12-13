@@ -26,9 +26,25 @@ publishing anything, and send agents in the app repositories there.**
   holds the Seidl key's certificate since then. The other apps are not published yet.
 - **13 December 2026, later:** the mark redrawn, first in the family's ring, then as the grid
   from the owner's reference icon (see Decisions; seven versions, `tiles` built), and the
-  version raised to 0.1.1 (versionCode 2) for it. **Not published yet:** `python3 -I
-  tool/publish.py store` needs the key's password (the owner types it); that release is also the
-  first real self-update of an installed 0.1.0 (the "not checked yet" item above).
+  version raised to 0.1.1 (versionCode 2) for it. The owner published it themselves the same
+  day at 12:23 (release `store-v0.1.1`, catalogue commit e2c9524). Whether an installed 0.1.0
+  updated itself to it (the "not checked yet" item above) has not been reported back.
+- **13 December 2026, Samsung:** the owner's phone is a Samsung with the Automatische Sperre
+  (Auto Blocker) on; it blocks every installer but the Galaxy Store and Google Play, this store
+  included, with no exception list (see Decisions). The store now recognises a blocked install
+  (`InstallFailure`, `StoreError.BLOCKED`): the row says so, a banner on Home names the setting
+  with a button to One UI's "Security and privacy" page and a "Try again", Settings has a line
+  about the Sperre on Samsung phones, and the background check stops installing (it would
+  download and fail every six hours) and notifies instead, until an install works again or "Try
+  again" is tapped. Checked on the emulator through the debug extras (below), English and German,
+  light and dark. **Not checked on a real Samsung phone:** which status and message One UI's
+  block delivers (the match is broad: `STATUS_FAILURE_BLOCKED`, or "verification" / "blocked" /
+  "restrict" in the message; an unmatched block shows as the ordinary install error and the
+  worker keeps trying), and whether `ACTION_SECURITY_SETTINGS` lands on the page with the Sperre.
+  `tool/publish.py` now takes the key password from `keystore.properties` (the Store's or the
+  app's) as well, so a publish can run without a person once the owner creates that file. The
+  version is raised to 0.1.2 (versionCode 3) for all this; **not published yet** (the owner runs
+  `python3 -I tool/publish.py store …`, or creates `keystore.properties` once so an agent can).
 - Debug builds take a test catalogue. Serve a folder holding an `apps.json` and the APKs
   (`python3 -m http.server 8765`), run `adb reverse tcp:8765 tcp:8765`, then
   `adb shell am start -n eu.seidl.store.debug/eu.seidl.store.MainActivity --es catalog_url http://127.0.0.1:8765/apps.json`
@@ -37,7 +53,9 @@ publishing anything, and send agents in the app repositories there.**
   setting it). With an empty `signer` the debug Store checks only the SHA-256. Plain HTTP works
   only towards 127.0.0.1, localhost and 10.0.2.2, and only in debug builds
   (`app/src/debug/res/xml/network_security_config.xml`). On this machine the emulator could not
-  reach the host through 10.0.2.2 (connect timeout); the reverse port works.
+  reach the host through 10.0.2.2 (connect timeout); the reverse port works. Two more debug
+  extras: `--ez debug_samsung true` shows the Samsung texts and buttons (kept until set to false),
+  `--es debug_block <package>` puts that row and Home into the state after a blocked install.
 
 ## Decisions (owner, 13 December 2026, and this session's defaults)
 
@@ -56,6 +74,16 @@ publishing anything, and send agents in the app repositories there.**
   the first install asks once. Background check every six hours; "install by themselves" is on by
   default, a setting turns it off (then a notification).
 - The debug Store (`eu.seidl.store.debug`) shows itself as "This build" and never self-updates.
+- **Samsung's Automatische Sperre** (the owner's question, 13 December 2026: they wanted a store so
+  that the protection can stay on). It cannot: One UI's Automatische Sperre (Auto Blocker, on by
+  default since One UI 6.1.1) lets only the Galaxy Store and Google Play install apps; every
+  other installer is blocked, installs and updates alike, and there is no per-app exception. Its
+  re-activation after 30 minutes is an optional sub-switch (One UI 8.5). Samsung announced in
+  February 2026 that compliant third-party stores will pass later in 2026; nothing has shipped
+  and a private store is unlikely to qualify. Android's own "Install unknown apps" is a separate,
+  per-app permission that the store gets once. Recommendation given to the owner: leave the
+  Sperre off with its 30-minute switch off; otherwise open a 30-minute window and tap Update.
+  The store's part is to recognise the block and say exactly that (Status above).
 - Mark (13 December 2026, on the owner's wish that it "fit the icon scheme", then from a
   reference icon they sent: a two-by-two grid of three coloured squares and a download arrow):
   `tool/render_brand.py` draws seven versions from the Seidl palette, the owner picks.

@@ -39,7 +39,16 @@
     <string name="error_checksum">The download did not match the catalogue and was discarded.</string>
     <string name="error_signer">The file is not signed with the Seidl key and was not installed.</string>
     <string name="error_install">Android did not install it. If another store installed this app, uninstall it first.</string>
+    <string name="error_blocked_samsung">Blocked by Samsung\'s Auto Blocker (Automatische Sperre). Turn it off under Security and privacy, then tap again.</string>
+    <string name="error_blocked">This phone blocked the installation (a security setting or a work policy).</string>
     <string name="error_not_allowed">Allow installing from Seidl Store first (Settings).</string>
+
+    <!-- The banner after a blocked install -->
+    <string name="blocked_title">Installing is blocked</string>
+    <string name="blocked_text_samsung">Samsung\'s Auto Blocker (Automatische Sperre) lets only the Galaxy Store and Google Play install apps. Turn it off under Security and privacy, and its switching back on after 30 minutes if updates should run by themselves, then try again.</string>
+    <string name="blocked_text">This phone refused the last installation. Updates wait until one works again.</string>
+    <string name="blocked_open">Open setting</string>
+    <string name="try_again">Try again</string>
 
     <!-- An app's page -->
     <string name="whats_new">What\'s new in %1$s</string>
@@ -65,6 +74,8 @@
     <string name="settings_notify_allowed">Allowed: a note when updates are found or need a tap.</string>
     <string name="settings_notify_blocked">Off: you will not hear about updates.</string>
     <string name="turn_on">Turn on</string>
+    <string name="settings_blocker_title">Auto Blocker (Samsung)</string>
+    <string name="settings_blocker_text">Lets only the Galaxy Store and Google Play install apps. For updates by themselves, turn it off together with its switching back on after 30 minutes.</string>
 
     <!-- About -->
     <string name="about_version">Version %1$s</string>
@@ -89,4 +100,7 @@
     </plurals>
     <string name="notify_finish_title">Finish installing %1$s</string>
     <string name="notify_finish_text">Tap to confirm the installation.</string>
+    <string name="notify_blocked_title">Updates are blocked</string>
+    <string name="notify_blocked_text_samsung">Turn off Samsung\'s Auto Blocker (Automatische Sperre), then open Seidl Store: %1$s</string>
+    <string name="notify_blocked_text">This phone blocks installs from Seidl Store. Open the store: %1$s</string>
 </resources>

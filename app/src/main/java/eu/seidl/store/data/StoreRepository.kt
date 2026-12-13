@@ -4,7 +4,9 @@ import android.content.Context
 import android.util.Log
 import eu.seidl.store.BuildConfig
 import eu.seidl.store.install.InstallEvents
+import eu.seidl.store.install.InstallFailure
 import eu.seidl.store.install.Installer
+import eu.seidl.store.install.Phone
 import eu.seidl.store.work.UpdateNotifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -44,7 +46,8 @@ data class AppRow(
     val busy: Boolean get() = progress != null
 }
 
-enum class StoreError { NETWORK, DOWNLOAD, CHECKSUM, SIGNER, INSTALL, NOT_ALLOWED, CATALOG }
+/** [BLOCKED]: the phone itself refused (Samsung's Automatische Sperre, a policy), see [InstallFailure]. */
+enum class StoreError { NETWORK, DOWNLOAD, CHECKSUM, SIGNER, INSTALL, BLOCKED, NOT_ALLOWED, CATALOG }
 
 data class StoreState(
     val rows: List<AppRow> = emptyList(),
@@ -53,6 +56,8 @@ data class StoreState(
     val catalogError: StoreError? = null,
     val lastCheck: Long = 0L,
     val loadedOnce: Boolean = false,
+    /** Since when the phone blocks installs (epoch millis), 0 = it does not; see [StorePrefs.installBlockedAt]. */
+    val blockedSince: Long = 0L,
 ) {
     val updates: List<AppRow> get() = rows.filter { it.status == Status.UPDATE }
 }
@@ -72,7 +77,7 @@ class StoreRepository(
     private val scope: CoroutineScope,
 ) : InstallEvents.Listener {
 
-    private val _state = MutableStateFlow(StoreState(lastCheck = prefs.lastCheck))
+    private val _state = MutableStateFlow(StoreState(lastCheck = prefs.lastCheck, blockedSince = prefs.installBlockedAt))
     val state: StateFlow<StoreState> = _state.asStateFlow()
 
     private var catalog: Catalog = Catalog.EMPTY
@@ -150,13 +155,11 @@ class StoreRepository(
             when (outcome) {
                 Installer.Outcome.Success -> {
                     setRow(pkg, progress = null, error = null)
+                    clearBlock()
                     refreshInstalled()
                 }
                 Installer.Outcome.WaitingForUser -> setRow(pkg, progress = Progress.WaitingForUser)
-                is Installer.Outcome.Failure -> {
-                    Log.w(TAG, "Install of $pkg failed: ${outcome.status} ${outcome.message}")
-                    setRow(pkg, progress = null, error = StoreError.INSTALL)
-                }
+                is Installer.Outcome.Failure -> setRow(pkg, progress = null, error = failure(pkg, outcome))
             }
             outcome
         } catch (e: Downloader.ChecksumMismatch) {
@@ -185,13 +188,30 @@ class StoreRepository(
             notifier.updatesAvailable(updates.map { it.app.name })
             return true
         }
+        if (prefs.installBlockedAt != 0L) {
+            // The phone refused the last install (Samsung's Automatische Sperre, a policy). Trying
+            // again by itself would download and fail every six hours; the person has to change a
+            // setting first, so say so and wait for an install that works (or "Try again").
+            notifier.updatesBlocked(updates.map { it.app.name }, Phone.isSamsung(prefs))
+            return true
+        }
         val leftOver = ArrayList<String>()
         // Everything else first; the store itself last, because its update ends this process.
-        for (row in updates.sortedBy { it.isSelf }) {
+        val order = updates.sortedBy { it.isSelf }
+        for ((i, row) in order.withIndex()) {
             val outcome = installNow(row.app, Installer.BACKGROUND_WAIT_MS)
             if (outcome !is Installer.Outcome.Success && outcome !is Installer.Outcome.WaitingForUser) leftOver += row.app.name
+            if (prefs.installBlockedAt != 0L) {
+                // Blocked: the rest would fail the same way, so they wait too.
+                leftOver += order.drop(i + 1).map { it.app.name }
+                break
+            }
         }
-        if (leftOver.isNotEmpty()) notifier.updatesAvailable(leftOver) else notifier.clearUpdates()
+        when {
+            leftOver.isEmpty() -> notifier.clearUpdates()
+            prefs.installBlockedAt != 0L -> notifier.updatesBlocked(leftOver, Phone.isSamsung(prefs))
+            else -> notifier.updatesAvailable(leftOver)
+        }
         return true
     }
 
@@ -199,8 +219,11 @@ class StoreRepository(
     override fun onFinished(packageName: String?, outcome: Installer.Outcome) {
         if (packageName != null) {
             when (outcome) {
-                Installer.Outcome.Success -> setRow(packageName, progress = null, error = null)
-                is Installer.Outcome.Failure -> setRow(packageName, progress = null, error = StoreError.INSTALL)
+                Installer.Outcome.Success -> {
+                    setRow(packageName, progress = null, error = null)
+                    clearBlock()
+                }
+                is Installer.Outcome.Failure -> setRow(packageName, progress = null, error = failure(packageName, outcome))
                 Installer.Outcome.WaitingForUser -> Unit
             }
         }
@@ -208,6 +231,39 @@ class StoreRepository(
     }
 
     fun clearError(packageName: String) = setRow(packageName, progress = null, error = null)
+
+    /**
+     * A failed session, sorted: blocked by the phone itself (Samsung's Automatische Sperre, a
+     * policy; remembered, see [StorePrefs.installBlockedAt]) or an ordinary failure.
+     */
+    private fun failure(packageName: String, outcome: Installer.Outcome.Failure): StoreError {
+        Log.w(TAG, "Install of $packageName failed: ${outcome.status} ${outcome.message}")
+        if (!InstallFailure.isBlocked(outcome.status, outcome.message)) return StoreError.INSTALL
+        val now = System.currentTimeMillis()
+        prefs.installBlockedAt = now
+        _state.update { it.copy(blockedSince = now) }
+        return StoreError.BLOCKED
+    }
+
+    /** An install went through: the phone no longer blocks the store. */
+    private fun clearBlock() {
+        if (prefs.installBlockedAt == 0L) return
+        prefs.installBlockedAt = 0L
+        _state.update { it.copy(blockedSince = 0L) }
+    }
+
+    /** The person says the block is gone: forget it, drop its row errors, install what is pending. */
+    fun retryAfterBlock() {
+        clearBlock()
+        _state.update { s -> s.copy(rows = s.rows.map { if (it.error == StoreError.BLOCKED) it.copy(error = null) else it }) }
+        updateAll()
+    }
+
+    /** Debug builds only: show the blocked state for [packageName] without a Samsung phone. */
+    fun debugSimulateBlock(packageName: String) {
+        if (!BuildConfig.DEBUG) return
+        setRow(packageName, progress = null, error = failure(packageName, Installer.Outcome.Failure(2, "simulated: INSTALL_FAILED_VERIFICATION_FAILURE")))
+    }
 
     private fun setRow(packageName: String, progress: Progress?, error: StoreError? = _state.value.rows.firstOrNull { it.app.packageName == packageName }?.error) {
         _state.update { s ->

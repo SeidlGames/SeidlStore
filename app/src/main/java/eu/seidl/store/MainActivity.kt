@@ -73,6 +73,12 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.DEBUG && intent?.hasExtra(EXTRA_CATALOG_URL) == true) {
             appContainer.prefs.debugCatalogUrl = intent.getStringExtra(EXTRA_CATALOG_URL)?.takeIf { it.isNotBlank() }
         }
+        // Debug builds: `--ez debug_samsung true` shows the Samsung texts (kept until changed),
+        // `--es debug_block <package>` shows that row and the banner as after a blocked install.
+        if (BuildConfig.DEBUG && intent != null) {
+            if (intent.hasExtra(EXTRA_DEBUG_SAMSUNG)) appContainer.prefs.debugSamsung = intent.getBooleanExtra(EXTRA_DEBUG_SAMSUNG, false)
+            intent.getStringExtra(EXTRA_DEBUG_BLOCK)?.let { appContainer.repository.debugSimulateBlock(it) }
+        }
         val data = intent?.data ?: return
         if (data.scheme == SCHEME && data.host == HOST) {
             openPackage.value = data.lastPathSegment?.takeIf { it.isNotBlank() }
@@ -93,6 +99,8 @@ class MainActivity : ComponentActivity() {
         const val SCHEME = "seidlstore"
         const val HOST = "app"
         const val EXTRA_CATALOG_URL = "catalog_url"
+        const val EXTRA_DEBUG_SAMSUNG = "debug_samsung"
+        const val EXTRA_DEBUG_BLOCK = "debug_block"
 
         private const val HOME = "home"
         private const val DETAIL = "detail"

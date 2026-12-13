@@ -5,6 +5,40 @@ Store itself). It is written for people **and for the agents (Claude sessions) t
 app repositories**: an agent that has finished a version of an app reads this file and publishes
 it with one command. Nothing here needs Google Play.
 
+## The short version, for an app session
+
+Paste this to the session of an app (Habits, Health, Clock, Games) when it should publish:
+
+> **Publishing to the Seidl Store.** The Seidl apps reach the owner's phones through our own
+> store, not Google Play. The full workflow is `/home/thomas/Desktop/Private Repos/SeidlStore/WORKFLOW.md`;
+> read it once. The short version:
+>
+> 1. Raise both version numbers in your repository and commit: `versionCode` +1 and `versionName`
+>    to the new version (Gradle: `app/build.gradle.kts`; Flutter: `pubspec.yaml`, `version: 1.3.0+13`).
+> 2. Make sure nothing else runs Gradle on the machine (`pgrep -fa GradleDaemon`; one Gradle run
+>    at a time).
+> 3. Publish, with `--dry-run` first:
+>    `cd "/home/thomas/Desktop/Private Repos/SeidlStore" && python3 -I tool/publish.py <id> --notes-en "One or two sentences." --notes-de "Ein oder zwei Sätze."`
+>    where `<id>` is `habits`, `health`, `clock` or `games`. The script builds your release APK in
+>    your repository, signs it with the Seidl key, verifies the certificate, uploads it as the
+>    GitHub release `<id>-v<version>` of `SeidlGames/SeidlStore` and updates the catalogue on `main`.
+> 4. Signing: if the script stops because nobody can type the key password, do not work around
+>    it. Report "ready to publish, please run: <the command>" in your final report; the owner
+>    runs it (or creates `keystore.properties` in the Store repository once, after which it runs
+>    without input). Never publish an APK signed with another key.
+> 5. Done when the script prints `Published.` and the release URL and `python3 -I
+>    tool/check_catalog.py` passes. Report the version, the release URL and the SHA-256.
+>
+> Updating a published app is the same five steps with a higher `versionCode`. Phones see it
+> within about five minutes; the Store installs it at its next six-hourly check or when opened,
+> without a dialog for apps the Store installed.
+>
+> Rules: never edit `catalog/apps.json` by hand (the script writes it); `catalog/apps/<id>.json`
+> (name, summary, build recipe) is yours; do not change the Store's code or `tool/publish.py`;
+> never reuse a release tag; a debug build on the phone (`eu.seidl.<app>.debug`) is a different
+> app that the Store cannot update. Optional: the startup update banner, a drop-in from
+> `SeidlStore/sdk/` (`android/SeidlStoreUpdate.kt` or `flutter/seidl_store_update.dart`).
+
 ## How it fits together
 
 ```
@@ -54,11 +88,14 @@ Done in the app's own repository first, then from the Store repository.
    `clock`, `games`. The notes are "What's new" in the Store and the release text on GitHub; keep
    them to one or two sentences each, both languages.
 
-   If the app repository has no `keystore.properties`, the APK comes out unsigned and
-   **apksigner asks for the key's password** (or reads `$SEIDL_KS_PASS`). An agent that cannot type
-   it reports that the build is ready and asks the owner to run the command (through the hub
-   chat, as all questions). With `keystore.properties` in place (Habits has one; template:
-   `keystore.properties.example`) the whole run needs no input.
+   An APK that comes out of the build unsigned (every Gradle app without a `keystore.properties`;
+   Seidl Games' Flutter build signs through `android/key.properties`) is signed by `publish.py`
+   with the Seidl key. The password comes from `$SEIDL_KS_PASS`, else from `keystore.properties`
+   in the Store repository (gitignored; the owner creates it once from
+   `keystore.properties.example`), else from the app repository's `keystore.properties` or
+   `android/key.properties`; with none of those **apksigner asks for it**, which an agent cannot
+   answer: the run stops with a message, and the agent reports "ready to publish, please run:
+   <the command>" in its final report (the hub relays it to the owner).
 4. **Check the output.** The script prints the catalogue entry, `SHA-256` and `signer`, then
    `Published.` and the release URL. Within about five minutes (GitHub's raw-file cache) the
    phones see the new version; with "Install updates by themselves" on, the Store installs it at
@@ -149,6 +186,11 @@ parser together (the Store refuses a schema it does not know, so old Stores do n
   https://github.com/SeidlGames/SeidlStore/releases (tag `store-v…`) and open it. Android asks to
   allow installs from the browser once, then the Store asks for "Install unknown apps" for itself
   (Settings in the Store has the button) and, once, for notifications.
+- **Samsung phones:** One UI's Automatische Sperre (Auto Blocker) lets only the Galaxy Store and
+  Google Play install apps and blocks the Store too, installs and updates alike; there is no
+  exception list. The owner's phone is one. The Store recognises the block, says so (banner, row,
+  notification, a Settings line) and stops trying in the background until an install works
+  again. For silent updates the Sperre has to be off, with its 30-minute re-activation off.
 - **Updates:** every six hours on a network (WorkManager) and whenever the Store is opened. With
   **Install updates by themselves** (default on) the Store installs what is new without a dialog;
   that works for apps the Store installed itself (Android's rule). An install Android wants

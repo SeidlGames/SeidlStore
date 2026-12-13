@@ -44,8 +44,9 @@ fun statusText(row: AppRow): String {
     }
 }
 
+/** The error's sentence; [samsung] names the Automatische Sperre for a blocked install. */
 @Composable
-fun errorText(error: StoreError): String = stringResource(
+fun errorText(error: StoreError, samsung: Boolean = false): String = stringResource(
     when (error) {
         StoreError.NETWORK -> R.string.error_network
         StoreError.CATALOG -> R.string.error_catalog
@@ -53,6 +54,7 @@ fun errorText(error: StoreError): String = stringResource(
         StoreError.CHECKSUM -> R.string.error_checksum
         StoreError.SIGNER -> R.string.error_signer
         StoreError.INSTALL -> R.string.error_install
+        StoreError.BLOCKED -> if (samsung) R.string.error_blocked_samsung else R.string.error_blocked
         StoreError.NOT_ALLOWED -> R.string.error_not_allowed
     },
 )

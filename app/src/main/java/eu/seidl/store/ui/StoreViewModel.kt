@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import eu.seidl.store.AppContainer
 import eu.seidl.store.data.StorePrefs
 import eu.seidl.store.data.StoreState
+import eu.seidl.store.install.Phone
 import eu.seidl.store.work.UpdateScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -48,6 +49,15 @@ class StoreViewModel(private val app: Application, private val container: AppCon
     fun updateAll() = repository.updateAll()
 
     fun clearError(packageName: String) = repository.clearError(packageName)
+
+    /** A Samsung phone: its Automatische Sperre blocks every installer but Samsung's and Google's. */
+    val samsung: Boolean = Phone.isSamsung(container.prefs)
+
+    /** One UI's "Security and privacy" page, where the Automatische Sperre is. */
+    fun securityIntent(): Intent = Phone.securityIntent()
+
+    /** After the person changed the setting: forget the block and install what is pending. */
+    fun retryAfterBlock() = repository.retryAfterBlock()
 
     fun icon(packageName: String): Drawable? = container.installed.icon(packageName)
 

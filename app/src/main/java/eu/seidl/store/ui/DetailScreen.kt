@@ -57,7 +57,7 @@ fun DetailScreen(vm: StoreViewModel, packageName: String, onBack: () -> Unit) {
         if (progress is Progress.Downloading) {
             ProgressBar(progress.fraction, Modifier.padding(top = 4.dp))
         }
-        row.error?.let { Text(errorText(it), fontSize = 14.sp, color = MaterialTheme.colorScheme.error) }
+        row.error?.let { Text(errorText(it, vm.samsung), fontSize = 14.sp, color = MaterialTheme.colorScheme.error) }
         if (!row.busy) {
             when (row.status) {
                 Status.NOT_INSTALLED -> PillButton(stringResource(R.string.install), { vm.install(app.packageName) }, Modifier.fillMaxWidth())

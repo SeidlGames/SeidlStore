@@ -40,6 +40,20 @@ class UpdateNotifier(private val context: Context) : InstallEvents.UserActionHan
         notify(ID_UPDATES, title, names.joinToString(", "), open)
     }
 
+    /**
+     * Updates wait because the phone blocks the store's installs (Samsung's Automatische Sperre,
+     * a policy); tap opens the store, which says what to change. Replaces "N updates available".
+     */
+    fun updatesBlocked(names: List<String>, samsung: Boolean) {
+        if (!allowed() || names.isEmpty()) return
+        ensureChannel()
+        val open = PendingIntent.getActivity(
+            context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val text = context.getString(if (samsung) R.string.notify_blocked_text_samsung else R.string.notify_blocked_text, names.joinToString(", "))
+        notify(ID_UPDATES, context.getString(R.string.notify_blocked_title), text, open)
+    }
+
     /** An install the system wants confirmed while the store was in the background. */
     override fun onUserActionNeeded(context: Context, packageName: String?, name: String?, confirm: Intent) {
         if (!allowed()) return
@@ -64,6 +78,7 @@ class UpdateNotifier(private val context: Context) : InstallEvents.UserActionHan
             .setSmallIcon(R.drawable.ic_notify)
             .setContentTitle(title)
             .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(tap)
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)

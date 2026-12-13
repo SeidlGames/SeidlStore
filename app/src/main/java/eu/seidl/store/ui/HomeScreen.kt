@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -88,10 +89,19 @@ fun HomeScreen(vm: StoreViewModel, actions: HomeActions) {
             state.catalogError?.let { error ->
                 item {
                     Text(
-                        errorText(error),
+                        errorText(error, vm.samsung),
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            if (state.blockedSince > 0L) {
+                item {
+                    BlockedBanner(
+                        samsung = vm.samsung,
+                        onOpen = { context.tryStart(vm.securityIntent()) },
+                        onRetry = vm::retryAfterBlock,
                     )
                 }
             }
@@ -136,6 +146,7 @@ fun HomeScreen(vm: StoreViewModel, actions: HomeActions) {
                         }
                     },
                     onDismissError = { vm.clearError(row.app.packageName) },
+                    samsung = vm.samsung,
                 )
             }
             item {
@@ -181,6 +192,38 @@ private fun TopBar(refreshing: Boolean, onRefresh: () -> Unit, actions: HomeActi
     }
 }
 
+/**
+ * The phone refused the last install (Samsung's Automatische Sperre, a policy): what to change,
+ * the way to that setting on a Samsung phone, and "Try again" once it is changed.
+ */
+@Composable
+private fun BlockedBanner(samsung: Boolean, onOpen: () -> Unit, onRetry: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp, vertical = 8.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(16.dp),
+    ) {
+        Text(stringResource(R.string.blocked_title), fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            stringResource(if (samsung) R.string.blocked_text_samsung else R.string.blocked_text),
+            fontSize = 14.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(12.dp))
+        Row {
+            if (samsung) {
+                PillButton(stringResource(R.string.blocked_open), onOpen, height = 36.dp)
+                Spacer(Modifier.width(10.dp))
+            }
+            PillButton(stringResource(R.string.try_again), onRetry, height = 36.dp, quiet = true)
+        }
+    }
+}
+
 /** One app: icon, name, status; a pill to install, update or open; the download bar while busy. */
 @Composable
 private fun AppLine(
@@ -189,6 +232,7 @@ private fun AppLine(
     onOpen: () -> Unit,
     onAction: () -> Unit,
     onDismissError: () -> Unit,
+    samsung: Boolean,
 ) {
     val colors = LocalStoreColors.current
     Column(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = 4.dp, vertical = 12.dp)) {
@@ -223,7 +267,7 @@ private fun AppLine(
         row.error?.let { error ->
             Spacer(Modifier.height(6.dp))
             Text(
-                errorText(error),
+                errorText(error, samsung),
                 fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(start = 58.dp).clickable(onClick = onDismissError),

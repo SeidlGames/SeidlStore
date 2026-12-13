@@ -11,8 +11,10 @@ The steps, each checked before the next:
                  --skip-build
   2. inspect     aapt2 dump badging: package, versionCode, versionName, minSdk (the APK is the
                  source of truth, not the build file)
-  3. sign        an unsigned APK is zipaligned and signed with the Seidl key (apksigner asks for
-                 the password, or reads $SEIDL_KS_PASS); a signed one is left as it is
+  3. sign        an unsigned APK is zipaligned and signed with the Seidl key; the password comes
+                 from $SEIDL_KS_PASS, else from keystore.properties in this repository or in the
+                 app's (android/key.properties for Flutter), else apksigner asks; a signed APK is
+                 left as it is
   4. verify      apksigner verify; the certificate's SHA-256 must equal catalog/signer.txt (the
                  first publish writes that file); versionCode must be above the catalogue's
   5. upload      gh release create <id>-v<versionName> in the Store repository, the APK attached
@@ -157,17 +159,50 @@ def signer_of(apk: Path) -> str | None:
     return m.group(1).lower() if m else None
 
 
-def sign(apk: Path, out: Path) -> None:
+def read_properties(path: Path) -> dict[str, str]:
+    props: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            props[k.strip()] = v.strip()
+    return props
+
+
+def keystore_password(repo: Path) -> tuple[str, str] | None:
+    """(storePassword, keyPassword) for the Seidl key, from the first place that has it:
+    $SEIDL_KS_PASS (and $SEIDL_KEY_PASS, else the same), this repository's keystore.properties
+    (gitignored; template keystore.properties.example; the Store's own Gradle signs with it too),
+    the app repository's keystore.properties, or its android/key.properties (Flutter, Seidl Games).
+    None: nobody here knows it, apksigner has to ask a person."""
+    env = os.environ.get("SEIDL_KS_PASS")
+    if env:
+        return env, os.environ.get("SEIDL_KEY_PASS") or env
+    for path in (ROOT / "keystore.properties", repo / "keystore.properties", repo / "android" / "key.properties"):
+        if not path.is_file():
+            continue
+        props = read_properties(path)
+        store = props.get("storePassword")
+        if store:
+            print(f"key password: from {path}")
+            return store, props.get("keyPassword") or store
+    return None
+
+
+def sign(apk: Path, out: Path, passwords: tuple[str, str] | None) -> None:
     if not KEYSTORE.exists():
         die(f"Seidl key not found: {KEYSTORE} (restore it from the backup)")
     aligned = out.with_suffix(".aligned.apk")
     run([str(build_tool("zipalign")), "-p", "-f", "4", str(apk), str(aligned)])
     cmd = [str(build_tool("apksigner")), "sign", "--ks", str(KEYSTORE), "--ks-key-alias", KEY_ALIAS,
            "--out", str(out)]
-    if os.environ.get("SEIDL_KS_PASS"):
-        cmd += ["--ks-pass", "env:SEIDL_KS_PASS"]
+    env = None
+    if passwords:
+        # Through the environment of apksigner only: never on the command line (visible in ps).
+        env = {**os.environ, "SEIDL_KS_PASS": passwords[0], "SEIDL_KEY_PASS": passwords[1]}
+        cmd += ["--ks-pass", "env:SEIDL_KS_PASS", "--key-pass", "env:SEIDL_KEY_PASS"]
     cmd.append(str(aligned))
-    run(cmd)
+    run(cmd, env=env)
     aligned.unlink(missing_ok=True)
     Path(str(out) + ".idsig").unlink(missing_ok=True)
 
@@ -227,7 +262,11 @@ def main() -> None:
     cert = signer_of(built)
     unsigned_dry_run = False
     same_file = built.resolve() == asset.resolve()  # --apk pointing at an earlier dist/ file
-    if cert is None and args.dry_run and not os.environ.get("SEIDL_KS_PASS") and not sys.stdin.isatty():
+    passwords = keystore_password(repo) if cert is None else None
+    if cert is None and passwords is None and not sys.stdin.isatty():
+        if not args.dry_run:
+            die("unsigned APK and no key password here: put keystore.properties into the Store repository "
+                "(template keystore.properties.example) or run this in a terminal, where apksigner asks")
         # Nobody can type the password here: the dry run goes on with the unsigned file.
         print("unsigned: a real run signs it with the Seidl key (apksigner asks for the password)")
         if not same_file:
@@ -235,7 +274,7 @@ def main() -> None:
         unsigned_dry_run = True
     elif cert is None:
         print("unsigned: signing with the Seidl key")
-        sign(built, asset)
+        sign(built, asset, passwords)
         cert = signer_of(asset)
         if cert is None:
             die("signing produced no verifiable signature")

@@ -53,5 +53,14 @@ fun SettingsScreen(vm: StoreViewModel, onBack: () -> Unit) {
             stringResource(if (permissions.notifications) R.string.settings_notify_allowed else R.string.settings_notify_blocked),
             if (permissions.notifications) null else stringResource(R.string.turn_on),
         ) { context.tryStart(vm.notificationSettingsIntent()) }
+        if (vm.samsung) {
+            // One UI's Automatische Sperre blocks every installer but Samsung's and Google's; the
+            // store cannot read its state, so this only says what it means and opens its page.
+            StatusLine(
+                stringResource(R.string.settings_blocker_title),
+                stringResource(R.string.settings_blocker_text),
+                stringResource(R.string.open),
+            ) { context.tryStart(vm.securityIntent()) }
+        }
     }
 }

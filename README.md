@@ -30,6 +30,11 @@ Paper and ink, Figtree, the Seidl mark: the same look as the apps.
 Only the Store itself needs the browser; everything else, the Store's own updates included,
 comes through the Store.
 
+**Samsung phones:** the Automatische Sperre (Auto Blocker, Settings › Security and privacy) lets
+only the Galaxy Store and Google Play install apps, so it blocks the Store too, and there is no
+exception list. Turn it off, and if updates should run by themselves also its switching back on
+after 30 minutes. The Store says so when an install was blocked and offers the way to the setting.
+
 ## Build
 
 The same toolchain as Seidl Health: AGP 9.5, Kotlin 2.5, Compose BOM 2026.09, compileSdk 37,
