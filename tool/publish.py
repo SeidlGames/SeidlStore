@@ -151,7 +151,9 @@ def signer_of(apk: Path) -> str | None:
     )
     if result.returncode != 0:
         return None
-    m = re.search(r"Signer #1 certificate SHA-256 digest: ([0-9a-f]+)", result.stdout)
+    # Older apksigner: "Signer #1 certificate SHA-256 digest: …"; build-tools 37:
+    # "V3.0 Signer: certificate SHA-256 digest: …" (one line per scheme, same certificate).
+    m = re.search(r"Signer(?: #1|:) certificate SHA-256 digest: ([0-9a-fA-F]{64})", result.stdout)
     return m.group(1).lower() if m else None
 
 
@@ -224,10 +226,12 @@ def main() -> None:
     asset = DIST / f"{app['name'].replace(' ', '')}-{version}-{code}.apk"
     cert = signer_of(built)
     unsigned_dry_run = False
+    same_file = built.resolve() == asset.resolve()  # --apk pointing at an earlier dist/ file
     if cert is None and args.dry_run and not os.environ.get("SEIDL_KS_PASS") and not sys.stdin.isatty():
         # Nobody can type the password here: the dry run goes on with the unsigned file.
         print("unsigned: a real run signs it with the Seidl key (apksigner asks for the password)")
-        shutil.copyfile(built, asset)
+        if not same_file:
+            shutil.copyfile(built, asset)
         unsigned_dry_run = True
     elif cert is None:
         print("unsigned: signing with the Seidl key")
@@ -235,7 +239,7 @@ def main() -> None:
         cert = signer_of(asset)
         if cert is None:
             die("signing produced no verifiable signature")
-    else:
+    elif not same_file:
         shutil.copyfile(built, asset)
 
     # 4. verify
