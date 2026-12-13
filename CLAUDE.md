@@ -47,9 +47,10 @@ publishing anything, and send agents in the app repositories there.**
   commit 483d954). The Store repository has no `keystore.properties` (the owner meant to create
   one; it was not there), so that publish took the password from SeidlGames'
   `android/key.properties` through `$SEIDL_KS_PASS`, with the owner's permission for that one
-  run. Since 13:05 the file exists at the project root with the template's placeholders (mode
-  600) for the owner to fill in; until then Gradle and `publish.py` treat it as absent, and every
-  publish needs the owner. Leak guards from the same hour: `tool/check_secrets.sh` as the
+  run. Since 13:05 the file exists at the project root (mode 600); the owner filled in the
+  password at 13:19 and a dry run signed with it (certificate = `catalog/signer.txt`), so
+  publishes now run without a person. A file still holding the placeholders would count as
+  absent for Gradle and `publish.py`. Leak guards from the same hour: `tool/check_secrets.sh` as the
   pre-commit hook of this clone (`core.hooksPath tool/hooks`) and the first step of the
   Catalogue workflow; the rules are in WORKFLOW.md, "Secrets".
 - Debug builds take a test catalogue. Serve a folder holding an `apps.json` and the APKs
