@@ -1,0 +1,15 @@
+{
+  "id": "recipes",
+  "package": "eu.seidl.recipes",
+  "name": "Seidl Recipes",
+  "summary": {
+    "en": "A plain recipe book for the week and the shopping list, shared with your household without a server.",
+    "de": "Ein schlichtes Rezeptbuch für die Woche und den Einkauf, mit dem Haushalt geteilt, ohne Server."
+  },
+  "repo": "../SeidlRecipes",
+  "build": {
+    "type": "gradle",
+    "task": "assembleRelease",
+    "apk": "app/build/outputs/apk/release/*.apk"
+  }
+}
