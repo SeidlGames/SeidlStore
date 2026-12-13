@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-13T15:59:07Z",
+  "updated": "2026-12-13T16:54:55Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
     {
@@ -91,16 +91,16 @@
         "en": "A plain recipe book for the week and the shopping list, shared with your household without a server.",
         "de": "Ein schlichtes Rezeptbuch für die Woche und den Einkauf, mit dem Haushalt geteilt, ohne Server."
       },
-      "versionName": "0.1.0",
-      "versionCode": 1,
+      "versionName": "0.2.0",
+      "versionCode": 2,
       "minSdk": 33,
-      "size": 3041050,
-      "sha256": "f7e2702f966ba8a58991d5502463d1f8a90244bfedaf9c1ca0b858d46ca60c2d",
-      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/recipes-v0.1.0/SeidlRecipes-0.1.0-1.apk",
+      "size": 3057434,
+      "sha256": "a5d60ce8cfcf37df8117a3103f314f1775c658e4311118d10dcaef0967cd7d5c",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/recipes-v0.2.0/SeidlRecipes-0.2.0-2.apk",
       "released": "2026-12-13",
       "changelog": {
-        "en": "First version: recipes whose portions scale, a shopping list by shop sections, the week plan, swiping together, PDF and recipe files, and a small side keyboard on the unfolded Fold.",
-        "de": "Erste Version: Rezepte mit Portionen, die mitrechnen, Einkauf nach Abteilungen, Wochenplan, gemeinsames Wischen, PDF und Rezeptdateien, und eine kleine Seitentastatur auf dem aufgeklappten Fold."
+        "en": "Order in the shop: drag the shopping list's sections into the order of your supermarket.",
+        "de": "Reihenfolge im Geschäft: die Bereiche der Einkaufsliste so ziehen, wie dein Supermarkt aufgeteilt ist."
       }
     },
     {
