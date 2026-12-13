@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-13T11:23:37Z",
+  "updated": "2026-12-13T11:58:41Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
     {
@@ -11,16 +11,16 @@
         "en": "The store for the Seidl apps: install them and keep them current.",
         "de": "Der Store für die Seidl-Apps: installieren und aktuell halten."
       },
-      "versionName": "0.1.1",
-      "versionCode": 2,
+      "versionName": "0.1.2",
+      "versionCode": 3,
       "minSdk": 33,
-      "size": 2135169,
-      "sha256": "5f7e4fa84feffa6a4b5924afcdb989c8afa235e55cb065640a3174af08ffa82f",
-      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/store-v0.1.1/SeidlStore-0.1.1-2.apk",
+      "size": 2139265,
+      "sha256": "a5f707ab8f6d04ae7044153033ad505ae89c9902b862409ab452055faf31ac08",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/store-v0.1.2/SeidlStore-0.1.2-3.apk",
       "released": "2026-12-13",
       "changelog": {
-        "en": "New icon: app tiles and a download arrow.",
-        "de": "Neues Symbol: App-Kacheln und ein Download-Pfeil."
+        "en": "Recognises Samsung's Auto Blocker and says what to change.",
+        "de": "Erkennt Samsungs Automatische Sperre und sagt, was zu ändern ist."
       }
     }
   ]
