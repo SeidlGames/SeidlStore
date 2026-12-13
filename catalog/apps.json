@@ -1,8 +1,28 @@
 {
   "schema": 1,
-  "updated": "2026-12-13T12:16:06Z",
+  "updated": "2026-12-13T12:45:54Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
+    {
+      "id": "clock",
+      "package": "eu.seidl.clock",
+      "name": "Seidl Clock",
+      "summary": {
+        "en": "A one-row home-screen clock in the Seidl look, with the date and the weather if you like.",
+        "de": "Eine einzeilige Uhr für den Startbildschirm im Seidl-Look, mit Datum und Wetter, wenn du magst."
+      },
+      "versionName": "0.2.0",
+      "versionCode": 2,
+      "minSdk": 33,
+      "size": 2201940,
+      "sha256": "f18a1d57a967ef65758c3dac1e5507a6d2ce72669c52f075cde442b28215e4b8",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/clock-v0.2.0/SeidlClock-0.2.0-2.apk",
+      "released": "2026-12-13",
+      "changelog": {
+        "en": "First Store version: a one-row home-screen clock in the Seidl looks, with the date and the weather for Graz. Background colour, opacity and phone colours are set in the app.",
+        "de": "Erste Version im Store: eine einzeilige Uhr für den Startbildschirm in den Seidl-Looks, mit Datum und Wetter für Graz. Hintergrundfarbe, Deckkraft und Handyfarben stellst du in der App ein."
+      }
+    },
     {
       "id": "games",
       "package": "eu.seidl.games",
