@@ -9,37 +9,49 @@ it with one command. Nothing here needs Google Play.
 
 Paste this to the session of an app (Habits, Health, Clock, Games) when it should publish:
 
-> **Publishing to the Seidl Store.** The Seidl apps reach the owner's phones through our own
-> store, not Google Play. The full workflow is `/home/thomas/Desktop/Private Repos/SeidlStore/WORKFLOW.md`;
-> read it once. The short version:
+> **Publishing to the Seidl Store (read once, then follow).** The Seidl apps reach the owner's
+> phones through our own store, not Google Play. Everything about publishing lives in the Store
+> repository, `/home/thomas/Desktop/Private Repos/SeidlStore` (its WORKFLOW.md has the long
+> version; this is enough).
 >
-> 1. Raise both version numbers in your repository and commit: `versionCode` +1 and `versionName`
->    to the new version (Gradle: `app/build.gradle.kts`; Flutter: `pubspec.yaml`, `version: 1.3.0+13`).
-> 2. Make sure nothing else runs Gradle on the machine (`pgrep -fa GradleDaemon`; one Gradle run
->    at a time).
-> 3. Publish, with `--dry-run` first:
->    `cd "/home/thomas/Desktop/Private Repos/SeidlStore" && python3 -I tool/publish.py <id> --notes-en "One or two sentences." --notes-de "Ein oder zwei Sätze."`
->    where `<id>` is `habits`, `health`, `clock` or `games`. The script builds your release APK in
->    your repository, signs it with the Seidl key, verifies the certificate, uploads it as the
->    GitHub release `<id>-v<version>` of `SeidlGames/SeidlStore` and updates the catalogue on `main`.
-> 4. Signing: the script takes the key password from `keystore.properties` in the Store
->    repository (the owner fills it in once). If it stops because that file is not filled in and
->    nobody can type the password, do not work around it: report "ready to publish, please run:
->    <the command>" in your final report, and the owner runs it. Never publish an APK signed with
->    another key; never read, print or paste a password; never commit `keystore.properties` or a
->    `.jks` (the pre-commit hook and the workflow refuse them).
-> 5. Done when the script prints `Published.` and the release URL and `python3 -I
->    tool/check_catalog.py` passes. Report the version, the release URL and the SHA-256.
+> **Where the key comes from: you never handle one.** One signing key serves every Seidl app,
+> `~/keys/seidlgames-upload.jks`, alias `upload`. Its password is in
+> `SeidlStore/keystore.properties`, which only `tool/publish.py` and the Store's Gradle read; the
+> script signs your APK itself and needs no input. Rules: never read, print, grep, copy or paste
+> `keystore.properties`, `key.properties`, the `.jks` or any password, not into chat, the hub, a
+> commit, a document, a log or your memory; never ask the owner for the password; never create
+> a key or copy one into your repository; never sign with another key (the Store rejects a
+> different certificate, and the phones would refuse the update). Seidl Games differs only in
+> mechanics: its Flutter build signs itself through the existing `android/key.properties`, which
+> also stays untouched and uncommitted.
 >
-> Updating a published app is the same five steps with a higher `versionCode`. Phones see it
-> within about five minutes; the Store installs it at its next six-hourly check or when opened,
-> without a dialog for apps the Store installed.
+> **How to publish, and how to update later (the same steps every time):**
 >
-> Rules: never edit `catalog/apps.json` by hand (the script writes it); `catalog/apps/<id>.json`
-> (name, summary, build recipe) is yours; do not change the Store's code or `tool/publish.py`;
-> never reuse a release tag; a debug build on the phone (`eu.seidl.<app>.debug`) is a different
-> app that the Store cannot update. Optional: the startup update banner, a drop-in from
-> `SeidlStore/sdk/` (`android/SeidlStoreUpdate.kt` or `flutter/seidl_store_update.dart`).
+> 1. In your repository raise `versionCode` by 1 and set the new `versionName` (Gradle:
+>    `app/build.gradle.kts`; Flutter: `pubspec.yaml`, `version: 1.3.0+13`). Commit.
+> 2. One Gradle at a time on this machine: `pgrep -fa GradleDaemon` must show no busy build.
+> 3. Dry run, then the real run:
+>    `cd "/home/thomas/Desktop/Private Repos/SeidlStore" && python3 -I tool/publish.py <id> --dry-run`
+>    `cd "/home/thomas/Desktop/Private Repos/SeidlStore" && python3 -I tool/publish.py <id> --notes-en "What changed, one or two sentences." --notes-de "Was sich geändert hat, ein oder zwei Sätze."`
+>    `<id>` is `habits`, `health`, `clock` or `games`. The script builds your release APK in your
+>    repository, signs it, checks the certificate against `catalog/signer.txt`, requires a
+>    `versionCode` above the catalogue's, uploads the APK as the GitHub release `<id>-v<version>`
+>    of `SeidlGames/SeidlStore`, and commits and pushes the catalogue.
+> 4. Done when it prints `Published.` and the release URL, and
+>    `python3 -I tool/check_catalog.py` passes. Report the version, the release URL and the SHA-256.
+> 5. If it stops, read its message. "not above the catalogue's": raise `versionCode`. Anything
+>    about signing, the certificate or a password: do not work around it, report the exact
+>    message to the owner. Never run apksigner, keytool or `gh release` yourself, never edit
+>    `catalog/apps.json` by hand, never reuse a release tag.
+>
+> **After publishing:** phones see the new version within about five minutes; the Store installs
+> it at its next six-hourly check or when opened, without a dialog for apps the Store installed.
+> A debug build on the phone (`eu.seidl.<app>.debug`) is a different app the Store cannot update.
+>
+> **Yours in the Store repository:** only `catalog/apps/<id>.json` (name, summary, build recipe).
+> Do not change the Store's code, `tool/publish.py` or anything else there. Optional: the startup
+> update banner, a drop-in from `SeidlStore/sdk/` (`android/SeidlStoreUpdate.kt` or
+> `flutter/seidl_store_update.dart`).
 
 ## How it fits together
 
