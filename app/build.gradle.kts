@@ -54,10 +54,13 @@ android {
     signingConfigs {
         if (hasReleaseKey) {
             create("release") {
-                keyAlias = keystoreProperties.getProperty("keyAlias")
+                val store = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias") ?: "upload"
+                // The Seidl keystore has one password: a missing or placeholder keyPassword is the store's.
                 keyPassword = keystoreProperties.getProperty("keyPassword")
+                    ?.takeIf { it.isNotBlank() && !it.startsWith("THE_") } ?: store
                 storeFile = file(keystoreProperties.getProperty("storeFile"))
-                storePassword = keystoreProperties.getProperty("storePassword")
+                storePassword = store
             }
         }
     }
