@@ -38,8 +38,10 @@ publishing anything, and send agents in the app repositories there.**
 - Owner: an own store for Android (iOS is not possible for a personal store; TestFlight would be
   the way), minimalistic, in the Seidl theme; a startup update check in the apps ("update init").
 - One public repository for the Store's source, the catalogue and every app's APKs (private app
-  repositories cannot serve downloads without a token). Change the name in `app/build.gradle.kts`
-  (`storeRepo`), `tool/publish.py`, `tool/check_catalog.py`, `sdk/*`.
+  repositories cannot serve downloads without a token, and a token inside the APK is not
+  private). The owner confirmed on 13 December 2026 that it stays public; the app repositories
+  stay private. Making it private breaks every installed Store at once. Change the name in
+  `app/build.gradle.kts` (`storeRepo`), `tool/publish.py`, `tool/check_catalog.py`, `sdk/*`.
 - One signing key for all apps: `~/keys/seidlgames-upload.jks`, alias `upload`. The Store trusts
   only its own certificate (release) and the catalogue's `signer`.
 - The catalogue is `catalog/apps.json` on `main`, read through `raw.githubusercontent.com` (about
