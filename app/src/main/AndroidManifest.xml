@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- The catalogue and the APKs come from GitHub. Nothing else goes online. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Installing: Android asks the user once to allow "unknown apps" from Seidl Store. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 12+: apps the store installed are updated without a dialog. -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- Android 14+: the store stays the one that updates what it installed. -->
+    <uses-permission android:name="android.permission.ENFORCE_UPDATE_OWNERSHIP" tools:targetApi="34" />
+    <!-- "Updates available" and "finish this update"; asked for once at the first start. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Package visibility (Android 11+): the store looks up the catalogue's packages. Every app
+         with a launcher icon is visible, so a new Seidl app needs no change here; the known ones
+         are named as well. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <package android:name="eu.seidl.games" />
+        <package android:name="eu.seidl.habits" />
+        <package android:name="eu.seidl.health" />
+        <package android:name="eu.seidl.clock" />
+        <package android:name="eu.seidl.store" />
+        <!-- The system's package installer, whose confirmation the store opens on a first install.
+             Without this it is invisible to the app and the start fails. -->
+        <intent>
+            <action android:name="android.content.pm.action.CONFIRM_INSTALL" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".StoreApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SeidlStore"
+        tools:targetApi="37">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- seidlstore://app/<package>: an app's update banner opens its page here (sdk/). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="seidlstore" android:host="app" />
+            </intent-filter>
+        </activity>
+
+        <!-- The system's answer to an install session (PackageInstaller). -->
+        <receiver
+            android:name=".install.InstallReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="eu.seidl.store.INSTALL_STATUS" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>

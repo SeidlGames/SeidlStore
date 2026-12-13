@@ -1,0 +1,15 @@
+{
+  "id": "clock",
+  "package": "eu.seidl.clock",
+  "name": "Seidl Clock",
+  "summary": {
+    "en": "A one-row home-screen clock in the Seidl look, with the date and the weather if you like.",
+    "de": "Eine einzeilige Uhr für den Startbildschirm im Seidl-Look, mit Datum und Wetter, wenn du magst."
+  },
+  "repo": "../SeidlClock",
+  "build": {
+    "type": "gradle",
+    "task": "assembleRelease",
+    "apk": "app/build/outputs/apk/release/*.apk"
+  }
+}

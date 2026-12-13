@@ -1,0 +1,195 @@
+# Seidl Store: how an app reaches the people
+
+This is the publishing workflow for every Seidl app (Seidl Games, Habits, Health, Clock, and the
+Store itself). It is written for people **and for the agents (Claude sessions) that work in the
+app repositories**: an agent that has finished a version of an app reads this file and publishes
+it with one command. Nothing here needs Google Play.
+
+## How it fits together
+
+```
+ app repository ──(1) raise version──▶ tool/publish.py ──(2) build, sign, verify──▶ release APK
+                                              │
+                                              ├──(3) gh release create ──▶ github.com/SeidlGames/SeidlStore/releases/<id>-v<version>
+                                              │
+                                              └──(4) catalog/apps.json ──▶ commit, push main
+                                                                                 │
+   phone: Seidl Store ◀──(5) reads raw.githubusercontent.com/SeidlGames/SeidlStore/main/catalog/apps.json
+          │
+          ├── every 6 h in the background, and when opened
+          ├── downloads the APK, checks SHA-256 and the Seidl signing certificate
+          └── PackageInstaller: updates without a dialog (apps the Store installed), else asks once
+```
+
+- **One GitHub repository, `SeidlGames/SeidlStore`, public.** It holds the Store's source, the
+  catalogue (`catalog/apps.json` on `main`), and every app's APKs as release assets. Public, so a
+  phone can download without a token; the app repositories themselves stay private.
+- **One key.** Every APK is signed with the Seidl key `~/keys/seidlgames-upload.jks` (alias
+  `upload`, the same key Seidl Games uses). The Store installs nothing that carries another
+  certificate, and Android refuses an update whose signature differs from the installed app.
+  Back the key up: if it is lost, no installed app can ever be updated again.
+- **One catalogue.** `catalog/apps.json` lists each published app with its version, size, SHA-256,
+  download URL and notes. The Store compares its `versionCode` with what the phone has.
+
+## Publishing a new version (the agent's checklist)
+
+Done in the app's own repository first, then from the Store repository.
+
+1. **Raise the version** in the app repository, both numbers, and commit:
+   - Gradle apps (`app/build.gradle.kts`): `versionCode` **+1** (any higher integer), `versionName`
+     to the new semantic version (`1.3.0`).
+   - Flutter (Seidl Games, `pubspec.yaml`): `version: 1.3.0+13` (name + code).
+   `publish.py` refuses an APK whose `versionCode` is not above the catalogue's.
+2. **Make sure nothing else runs Gradle on this machine** (one Gradle run at a time, see the
+   machine rules in each repository's CLAUDE.md). `publish.py` runs the app's own `./gradlew`
+   (or `flutter build apk`).
+3. **Publish**, from the Store repository:
+
+   ```bash
+   cd "/home/thomas/Desktop/Private Repos/SeidlStore"
+   python3 -I tool/publish.py habits --notes-en "Two panes on the inner screen." --notes-de "Zwei Spalten auf dem Innendisplay."
+   ```
+
+   `habits` is the id: `catalog/apps/habits.json`. Ids today: `store`, `habits`, `health`,
+   `clock`, `games`. The notes are "What's new" in the Store and the release text on GitHub; keep
+   them to one or two sentences each, both languages.
+
+   If the app repository has no `keystore.properties`, the APK comes out unsigned and
+   **apksigner asks for the key's password** (or reads `$SEIDL_KS_PASS`). An agent that cannot type
+   it reports that the build is ready and asks the owner to run the command (through the hub
+   chat, as all questions). With `keystore.properties` in place (Habits has one; template:
+   `keystore.properties.example`) the whole run needs no input.
+4. **Check the output.** The script prints the catalogue entry, `SHA-256` and `signer`, then
+   `Published.` and the release URL. Within about five minutes (GitHub's raw-file cache) the
+   phones see the new version; with "Install updates by themselves" on, the Store installs it at
+   its next six-hourly check, otherwise it shows a notification. Opening the Store checks at once.
+5. **Report**: the version, the release URL, and the SHA-256, in the final report (the hub relays).
+
+Try it first with `--dry-run`: steps 1 to 4 of the script (build, inspect, sign, verify) and the
+entry it would write, nothing uploaded or committed. `--skip-build` reuses the APK the last build
+left; `--apk FILE` publishes a given file (it is still inspected, signed if needed, and verified).
+
+### What `publish.py` does, and what to do when a step fails
+
+| Step | Does | If it fails |
+|---|---|---|
+| build | `./gradlew assembleRelease` (or `flutter build apk --release --target-platform android-arm64`) in the app repository | fix the build there; `--skip-build` once it passed |
+| inspect | `aapt2 dump badging`: package, versionCode, versionName, minSdk | "the APK is X, the entry says Y": the `package` in `catalog/apps/<id>.json` or the app's `applicationId` is wrong |
+| sign | unsigned APK → `zipalign`, `apksigner sign` with the Seidl key; signed APK → kept | wrong password: run again; "key not found": restore `~/keys/seidlgames-upload.jks` |
+| verify | certificate SHA-256 == `catalog/signer.txt`; versionCode above the catalogue's | "signed with A, the Seidl key is B": the app's `keystore.properties` names another key. Never publish it: phones could not update. "versionCode N is not above": raise it (step 1) |
+| upload | `gh release create <id>-v<versionName>` with the APK | "release exists": raise the version. `--force` only replaces the asset of the same tag (avoid: phones that already downloaded it keep the old file) |
+| catalogue | upserts the entry, sets `updated` and `signer`, `git commit`, `git push origin HEAD:main` | push rejected: `git pull --rebase` in the Store repository, then `--skip-build` again, or push by hand |
+
+After every publish, `python3 -I tool/check_catalog.py` passes (CI runs it on each push).
+
+## A new app
+
+1. Give it a package `eu.seidl.<name>`, `minSdk 33`, Compose, the Seidl look (copy the theme
+   from Seidl Health or this repository: `ui/theme/`). Sign releases with the Seidl key.
+2. In this repository, add `catalog/apps/<id>.json`:
+
+   ```json
+   {
+     "id": "clock",
+     "package": "eu.seidl.clock",
+     "name": "Seidl Clock",
+     "summary": {"en": "One line, English.", "de": "Eine Zeile, Deutsch."},
+     "repo": "../SeidlClock",
+     "build": {"type": "gradle", "task": "assembleRelease", "apk": "app/build/outputs/apk/release/*.apk"}
+   }
+   ```
+
+   `repo` is relative to this repository. Flutter: `"build": {"type": "flutter", "args": [...],
+   "apk": "build/app/outputs/flutter-apk/app-release.apk"}`. An optional `"icon"` is a URL to a
+   PNG (192 px) the Store shows before the app is installed (after that it shows the real icon).
+3. Publish the app (checklist above). The first install on a phone asks the user once (the
+   Android install dialog); every later update goes through without a dialog. The Store needs no
+   change: it sees every app with a launcher icon (its manifest's `<queries>`); naming the new
+   package there as well is tidy, not required.
+4. Optional: the update banner inside the app (below).
+
+## The catalogue (schema 1)
+
+`catalog/apps.json`, written by `publish.py`, read by the Store and by the apps' update banners.
+
+```json
+{
+  "schema": 1,
+  "updated": "2026-12-13T12:00:00Z",
+  "signer": "<SHA-256 of the Seidl signing certificate, 64 hex digits>",
+  "apps": [
+    {
+      "id": "habits",
+      "package": "eu.seidl.habits",
+      "name": "Seidl Habits",
+      "summary": {"en": "...", "de": "..."},
+      "versionName": "1.3.0",
+      "versionCode": 13,
+      "minSdk": 33,
+      "size": 4202606,
+      "sha256": "<SHA-256 of the APK, 64 hex digits>",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/habits-v1.3.0/SeidlHabits-1.3.0-13.apk",
+      "released": "2026-12-13",
+      "changelog": {"en": "...", "de": "..."},
+      "icon": "optional URL"
+    }
+  ]
+}
+```
+
+Rules: `versionCode` strictly increases per package; the release tag is `<id>-v<versionName>`
+and is never reused for another file; the asset is `<Name>-<versionName>-<versionCode>.apk`;
+`url` always points at a release asset of this repository; `summary` and `changelog` map
+language codes to one or two sentences. A change of the schema raises `schema` and the Store's
+parser together (the Store refuses a schema it does not know, so old Stores do not misread it).
+
+## The Store on the phone
+
+- **First install:** download `SeidlStore-<version>-<code>.apk` from
+  https://github.com/SeidlGames/SeidlStore/releases (tag `store-v…`) and open it. Android asks to
+  allow installs from the browser once, then the Store asks for "Install unknown apps" for itself
+  (Settings in the Store has the button) and, once, for notifications.
+- **Updates:** every six hours on a network (WorkManager) and whenever the Store is opened. With
+  **Install updates by themselves** (default on) the Store installs what is new without a dialog;
+  that works for apps the Store installed itself (Android's rule). An install Android wants
+  confirmed comes as a notification; a tap finishes it.
+- **The Store updates itself** the same way; its process ends when the update lands.
+- **Apps installed another way** (a debug build over adb, Google Play) have another signature or
+  package name. The Store cannot update those; Android refuses. Uninstall them, then install from
+  the Store. The debug builds have their own ids (`eu.seidl.health.debug`, `eu.seidl.clock.debug`,
+  `dev.seidl.seidlhabbits`), so both can live side by side while data is carried over.
+
+## The update banner in an app ("update init")
+
+Each app can show one quiet line at startup when the catalogue has a newer version, which opens
+its page in the Store (`seidlstore://app/<package>`), or the Store's release page when the Store
+is not installed. Drop-in files, no dependency beyond what the apps already have:
+
+- Android / Compose: `sdk/android/SeidlStoreUpdate.kt` (copy into the app, change the package
+  line; call `SeidlStoreUpdate.check(context)` once at start and show `SeidlStoreUpdateBanner`).
+  It reads the catalogue at most every six hours and caches the answer.
+- Flutter: `sdk/flutter/seidl_store_update.dart` (`SeidlStoreUpdate.check(package:, installedVersionCode:)`;
+  open `update.storeUri`, falling back to `update.releasesUri`, with `url_launcher`).
+
+The banner is optional: the Store finds updates on its own. It is for the moment someone opens
+an app and should know there is a newer one.
+
+## Google's developer verification (read before 2027)
+
+Google is rolling out a rule that apps on certified Android phones must come from verified
+developers, even outside Google Play (started in a few countries in September 2026, planned
+globally for 2027). When it reaches Austria, the Seidl package names and the signing certificate
+have to be registered in Google's Android Developer Console once; nothing in this workflow
+changes. Check the current state before relying on new installs in 2027.
+
+## Who does what
+
+| Where | Who | What |
+|---|---|---|
+| app repository | that app's session | the app, its version numbers, its `keystore.properties` |
+| `catalog/apps/<id>.json` | the app's session (a small PR or commit here) | name, summary, build recipe |
+| `tool/publish.py`, the Store app, `catalog/apps.json` | the Store session; `apps.json` only through `publish.py` | the Store and the machinery |
+| GitHub repository, the signing key, the phones | the owner | creating the repository, keeping the key, allowing installs |
+
+The owner follows everything through the hub chat: questions, APK paths and release links go into
+the final report of the session that did the work.

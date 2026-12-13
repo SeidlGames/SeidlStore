@@ -1,0 +1,15 @@
+{
+  "id": "habits",
+  "package": "eu.seidl.habits",
+  "name": "Seidl Habits",
+  "summary": {
+    "en": "Your habits, one list, one tap a day. A home-screen widget keeps the streak in sight.",
+    "de": "Deine Gewohnheiten, eine Liste, ein Tippen am Tag. Ein Widget behält die Serie im Blick."
+  },
+  "repo": "../SeidlHabits",
+  "build": {
+    "type": "gradle",
+    "task": "assembleRelease",
+    "apk": "app/build/outputs/apk/release/*.apk"
+  }
+}

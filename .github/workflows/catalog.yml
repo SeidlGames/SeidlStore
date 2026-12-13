@@ -1,0 +1,18 @@
+# The catalogue is what every phone reads: a broken apps.json would stop every update. This
+# checks it on each push and pull request (tool/check_catalog.py, standard library only) and
+# compiles the store's unit tests. Publishing itself happens on the owner's machine
+# (tool/publish.py), because it needs the Seidl signing key.
+name: Catalogue
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the catalogue
+        run: python3 -I tool/check_catalog.py

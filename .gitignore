@@ -1,0 +1,33 @@
+# Android / Gradle
+*.iml
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Build outputs (apk/ holds the dated APK copies, see app/build.gradle.kts; dist/ what
+# tool/publish.py uploaded)
+/apk/
+/dist/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# Keystores / secrets
+*.jks
+*.keystore
+keystore.properties
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+__pycache__/
+
+# The wrapper jar MUST be committed.
+!gradle/wrapper/gradle-wrapper.jar

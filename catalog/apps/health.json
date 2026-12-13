@@ -1,0 +1,15 @@
+{
+  "id": "health",
+  "package": "eu.seidl.health",
+  "name": "Seidl Health",
+  "summary": {
+    "en": "Log what you eat and see today's calories. No account, no ads, no tracking.",
+    "de": "Eintragen, was du isst, und die Kalorien des Tages sehen. Kein Konto, keine Werbung, kein Tracking."
+  },
+  "repo": "../SeidlMinimalisticHealth",
+  "build": {
+    "type": "gradle",
+    "task": "assembleRelease",
+    "apk": "app/build/outputs/apk/release/*.apk"
+  }
+}

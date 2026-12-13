@@ -1,0 +1,15 @@
+{
+  "id": "store",
+  "package": "eu.seidl.store",
+  "name": "Seidl Store",
+  "summary": {
+    "en": "The store for the Seidl apps: install them and keep them current.",
+    "de": "Der Store für die Seidl-Apps: installieren und aktuell halten."
+  },
+  "repo": ".",
+  "build": {
+    "type": "gradle",
+    "task": "assembleRelease",
+    "apk": "app/build/outputs/apk/release/*.apk"
+  }
+}
