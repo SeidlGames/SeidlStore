@@ -42,7 +42,7 @@ publishing anything, and send agents in the app repositories there.**
   "restrict" in the message; an unmatched block shows as the ordinary install error and the
   worker keeps trying), and whether `ACTION_SECURITY_SETTINGS` lands on the page with the Sperre.
   `tool/publish.py` now takes the key password from `keystore.properties` (the Store's or the
-  app's) as well, so a publish can run without a person once the owner creates that file. The
+  app's) as well, so a publish can run without a person once the owner creates that file.
   Published as 0.1.2 (versionCode 3) the same day at 12:58 (release `store-v0.1.2`, catalogue
   commit 483d954). The Store repository has no `keystore.properties` (the owner meant to create
   one; it was not there), so that publish took the password from SeidlGames'
