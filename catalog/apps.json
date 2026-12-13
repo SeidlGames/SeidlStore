@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-13T12:57:15Z",
+  "updated": "2026-12-13T15:59:07Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
     {
@@ -81,6 +81,26 @@
       "changelog": {
         "en": "First release in the Seidl Store: log food by scan or search, a home-screen widget with its own colours, backup file, reminders.",
         "de": "Erste Version im Seidl Store: Essen per Scan oder Suche eintragen, ein Widget mit eigenen Farben, Sicherungsdatei, Erinnerungen."
+      }
+    },
+    {
+      "id": "recipes",
+      "package": "eu.seidl.recipes",
+      "name": "Seidl Recipes",
+      "summary": {
+        "en": "A plain recipe book for the week and the shopping list, shared with your household without a server.",
+        "de": "Ein schlichtes Rezeptbuch für die Woche und den Einkauf, mit dem Haushalt geteilt, ohne Server."
+      },
+      "versionName": "0.1.0",
+      "versionCode": 1,
+      "minSdk": 33,
+      "size": 3041050,
+      "sha256": "f7e2702f966ba8a58991d5502463d1f8a90244bfedaf9c1ca0b858d46ca60c2d",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/recipes-v0.1.0/SeidlRecipes-0.1.0-1.apk",
+      "released": "2026-12-13",
+      "changelog": {
+        "en": "First version: recipes whose portions scale, a shopping list by shop sections, the week plan, swiping together, PDF and recipe files, and a small side keyboard on the unfolded Fold.",
+        "de": "Erste Version: Rezepte mit Portionen, die mitrechnen, Einkauf nach Abteilungen, Wochenplan, gemeinsames Wischen, PDF und Rezeptdateien, und eine kleine Seitentastatur auf dem aufgeklappten Fold."
       }
     },
     {
