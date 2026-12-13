@@ -21,8 +21,9 @@ publishing anything, and send agents in the app repositories there.**
   installer needs a `<queries>` entry).
   **Not checked yet:** a real update with a higher versionCode (the test re-installed the same
   build announced as newer), the store updating itself, the background worker's own run, a
-  phone. The public repository `SeidlGames/SeidlStore` exists since 13 December 2026, so the
-  catalogue URL answers (an empty catalogue). Not yet: the first publish.
+  phone. The public repository `SeidlGames/SeidlStore` exists since 13 December 2026, and the
+  Store's own first release (0.1.0, release `store-v0.1.0`) is published; `catalog/signer.txt`
+  holds the Seidl key's certificate since then. The other apps are not published yet.
 - Debug builds take a test catalogue. Serve a folder holding an `apps.json` and the APKs
   (`python3 -m http.server 8765`), run `adb reverse tcp:8765 tcp:8765`, then
   `adb shell am start -n eu.seidl.store.debug/eu.seidl.store.MainActivity --es catalog_url http://127.0.0.1:8765/apps.json`
