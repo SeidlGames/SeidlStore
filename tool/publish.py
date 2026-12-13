@@ -159,13 +159,38 @@ def signer_of(apk: Path) -> str | None:
     return m.group(1).lower() if m else None
 
 
+def unescape_property(value: str) -> str:
+    """A java.util.Properties value: \\\\ is one backslash, \\uXXXX a character, \\n \\t \\r
+    control characters, any other \\x just x. Gradle reads keystore.properties that way, so the
+    same file must give apksigner the same password."""
+    out: list[str] = []
+    i = 0
+    while i < len(value):
+        c = value[i]
+        if c == "\\" and i + 1 < len(value):
+            n = value[i + 1]
+            if n == "u" and i + 5 < len(value):
+                try:
+                    out.append(chr(int(value[i + 2:i + 6], 16)))
+                    i += 6
+                    continue
+                except ValueError:
+                    pass
+            out.append({"n": "\n", "t": "\t", "r": "\r", "f": "\f"}.get(n, n))
+            i += 2
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
 def read_properties(path: Path) -> dict[str, str]:
     props: dict[str, str] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
+        if line and not line.startswith(("#", "!")) and "=" in line:
             k, v = line.split("=", 1)
-            props[k.strip()] = v.strip()
+            props[k.strip()] = unescape_property(v.strip())
     return props
 
 
@@ -174,18 +199,25 @@ def keystore_password(repo: Path) -> tuple[str, str] | None:
     $SEIDL_KS_PASS (and $SEIDL_KEY_PASS, else the same), this repository's keystore.properties
     (gitignored; template keystore.properties.example; the Store's own Gradle signs with it too),
     the app repository's keystore.properties, or its android/key.properties (Flutter, Seidl Games).
-    None: nobody here knows it, apksigner has to ask a person."""
+    A file still holding the template's THE_… placeholders is skipped with a note. None: nobody
+    here knows it, apksigner has to ask a person. The values are never printed."""
     env = os.environ.get("SEIDL_KS_PASS")
     if env:
         return env, os.environ.get("SEIDL_KEY_PASS") or env
-    for path in (ROOT / "keystore.properties", repo / "keystore.properties", repo / "android" / "key.properties"):
+    places = (ROOT / "keystore.properties", repo / "keystore.properties", repo / "android" / "key.properties")
+    for path in dict.fromkeys(p.resolve() for p in places):  # unique, in that order (the Store is its own repo)
         if not path.is_file():
             continue
         props = read_properties(path)
-        store = props.get("storePassword")
-        if store:
-            print(f"key password: from {path}")
-            return store, props.get("keyPassword") or store
+        store = props.get("storePassword", "")
+        if not store:
+            continue
+        if store.startswith("THE_"):
+            print(f"note: {path} still holds the template's placeholder passwords; fill it in")
+            continue
+        print(f"key password: from {path}")
+        key = props.get("keyPassword", "")
+        return store, (key if key and not key.startswith("THE_") else store)
     return None
 
 

@@ -14,5 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: No key or password in the repository
+        run: sh tool/check_secrets.sh
       - name: Check the catalogue
         run: python3 -I tool/check_catalog.py

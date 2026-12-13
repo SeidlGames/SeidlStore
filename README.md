@@ -43,11 +43,17 @@ minSdk 33, JDK 17 (`~/development/android-env.sh`).
 ```bash
 ./gradlew assembleDebug           # apk/<date>_SeidlStore_debug.apk (installable next to the store)
 ./gradlew testDebugUnitTest       # catalogue parser tests
-./gradlew assembleRelease         # unsigned without keystore.properties; tool/publish.py signs
+./gradlew assembleRelease         # signed once keystore.properties is filled in, else unsigned (publish.py signs)
 python3 -I tool/render_brand.py   # the mark (launcher, splash, in-app, notification, SVGs)
 python3 -I tool/render_wordmark.py
 python3 -I tool/check_catalog.py
+sh tool/check_secrets.sh          # no key or password in git (also the pre-commit hook and a workflow step)
 ```
+
+The Seidl key and its passwords stay out of git and out of every chat: `keystore.properties`
+(gitignored, mode 600, prepared with placeholders for the owner to fill in) holds them for the
+tools; once per clone, `git config core.hooksPath tool/hooks` turns on the pre-commit hook that
+refuses them. The rules are in [WORKFLOW.md](WORKFLOW.md), "Secrets".
 
 ## Repository
 
@@ -63,7 +69,9 @@ catalog/signer.txt   SHA-256 of the Seidl signing certificate (written by the fi
 sdk/                 drop-in update check for the apps (Kotlin, Dart)
 tool/publish.py      build, sign, verify, upload, catalogue
 tool/check_catalog.py
+tool/check_secrets.sh, tool/hooks/   refuse the key and its passwords in git (hook, workflow)
 tool/render_brand.py, tool/render_wordmark.py, tool/fonts/
+keystore.properties.example          template for the (gitignored) key passwords file
 docs/brand/          the mark and the wordmark as SVG
 WORKFLOW.md          the publishing workflow
 ```

@@ -22,10 +22,12 @@ Paste this to the session of an app (Habits, Health, Clock, Games) when it shoul
 >    where `<id>` is `habits`, `health`, `clock` or `games`. The script builds your release APK in
 >    your repository, signs it with the Seidl key, verifies the certificate, uploads it as the
 >    GitHub release `<id>-v<version>` of `SeidlGames/SeidlStore` and updates the catalogue on `main`.
-> 4. Signing: if the script stops because nobody can type the key password, do not work around
->    it. Report "ready to publish, please run: <the command>" in your final report; the owner
->    runs it (or creates `keystore.properties` in the Store repository once, after which it runs
->    without input). Never publish an APK signed with another key.
+> 4. Signing: the script takes the key password from `keystore.properties` in the Store
+>    repository (the owner fills it in once). If it stops because that file is not filled in and
+>    nobody can type the password, do not work around it: report "ready to publish, please run:
+>    <the command>" in your final report, and the owner runs it. Never publish an APK signed with
+>    another key; never read, print or paste a password; never commit `keystore.properties` or a
+>    `.jks` (the pre-commit hook and the workflow refuse them).
 > 5. Done when the script prints `Published.` and the release URL and `python3 -I
 >    tool/check_catalog.py` passes. Report the version, the release URL and the SHA-256.
 >
@@ -91,11 +93,12 @@ Done in the app's own repository first, then from the Store repository.
    An APK that comes out of the build unsigned (every Gradle app without a `keystore.properties`;
    Seidl Games' Flutter build signs through `android/key.properties`) is signed by `publish.py`
    with the Seidl key. The password comes from `$SEIDL_KS_PASS`, else from `keystore.properties`
-   in the Store repository (gitignored; the owner creates it once from
-   `keystore.properties.example`), else from the app repository's `keystore.properties` or
-   `android/key.properties`; with none of those **apksigner asks for it**, which an agent cannot
-   answer: the run stops with a message, and the agent reports "ready to publish, please run:
-   <the command>" in its final report (the hub relays it to the owner).
+   in the Store repository (gitignored, prepared with placeholders, the owner fills in the
+   passwords once; a file still holding the placeholders counts as absent), else from the app
+   repository's `keystore.properties` or `android/key.properties`; with none of those
+   **apksigner asks for it**, which an agent cannot answer: the run stops with a message, and the
+   agent reports "ready to publish, please run: <the command>" in its final report (the hub
+   relays it to the owner). The rules for the key and its passwords: "Secrets" below.
 4. **Check the output.** The script prints the catalogue entry, `SHA-256` and `signer`, then
    `Published.` and the release URL. Within about five minutes (GitHub's raw-file cache) the
    phones see the new version; with "Install updates by themselves" on, the Store installs it at
@@ -223,6 +226,37 @@ developers, even outside Google Play (started in a few countries in September 20
 globally for 2027). When it reaches Austria, the Seidl package names and the signing certificate
 have to be registered in Google's Android Developer Console once; nothing in this workflow
 changes. Check the current state before relying on new installs in 2027.
+
+## Secrets: the key and its passwords
+
+The Seidl key is the identity of every Seidl app on every phone: Android accepts an update only
+from the same certificate. There is no second copy of it anywhere but the owner's backup.
+
+- **Where they are, and nowhere else.** The key: `~/keys/seidlgames-upload.jks` (folder mode 700,
+  file 600). Its passwords: `SeidlStore/keystore.properties` (mode 600) and, for the Flutter
+  build, `SeidlGames/android/key.properties`. Not in any repository, chat, hub message, issue,
+  document, log, screenshot, agent memory or build output.
+- **What refuses a leak.** Every Seidl repository ignores `keystore.properties` and `*.jks`
+  (checked 13 December 2026; Seidl Games ignores `android/key.properties`). In this repository
+  `tool/check_secrets.sh` fails on a key-like file name (`keystore.properties`,
+  `key.properties`, `.jks`, `.keystore`, `.p12`, `.pem`, …) and on a line that sets
+  `storePassword`, `keyPassword` or `SEIDL_KS_PASS` outside a `*.example` template. It runs as
+  the pre-commit hook of this clone (`git config core.hooksPath tool/hooks`, set once per clone)
+  and as the first step of the Catalogue workflow on every push and pull request.
+- **How the tools handle them.** `publish.py` adds only `catalog/apps.json` and
+  `catalog/signer.txt` to git, never the whole tree. It hands the password to apksigner through
+  the environment (`--ks-pass env:…`), never on the command line, and prints the file's path,
+  never a value. Gradle reads `keystore.properties` and prints nothing. A file still holding the
+  `THE_…` placeholders is treated as absent by both.
+- **For agents.** Never `cat`, `grep` or open `keystore.properties`, `key.properties` or the
+  key, never `echo` the environment variables, never copy them anywhere, never type a password
+  into a prompt. When a publish needs the password and the file is not filled in, stop and
+  report the command for the owner.
+- **For the owner.** Keep an offline backup of `~/keys/seidlgames-upload.jks` and its passwords
+  (an encrypted USB stick, a password manager), not in a repository or a synced folder. Losing
+  the key means no more updates for the installed apps: each would have to be uninstalled and
+  installed again from a new key. The password alone is useless without the key file; the key
+  file alone is useless without the password.
 
 ## Who does what
 

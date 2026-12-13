@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs before every commit in this clone once `git config core.hooksPath tool/hooks` is set
+# (WORKFLOW.md, "Secrets"). Refuses a commit that would add the Seidl key or a password.
+exec "$(git rev-parse --show-toplevel)/tool/check_secrets.sh" --staged

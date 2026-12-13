@@ -16,10 +16,13 @@ plugins {
 // and tool/publish.py signs it afterwards with apksigner; the certificate is the same either way.
 val keystoreProperties = Properties()
 val keystorePropertiesFile: File = rootProject.file("keystore.properties")
-val hasReleaseKey = keystorePropertiesFile.exists()
-if (hasReleaseKey) {
+if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.reader(Charsets.UTF_8).use { keystoreProperties.load(it) }
 }
+// A file still holding the template's placeholders counts as absent, so a prepared but unfilled
+// keystore.properties never breaks the build (or signs with a wrong password).
+val hasReleaseKey = keystoreProperties.getProperty("storePassword")
+    ?.let { it.isNotBlank() && !it.startsWith("THE_") } == true
 
 // Where the store reads its catalogue and where tool/publish.py puts the APKs. One place for both
 // values; WORKFLOW.md explains them. Change the repository here and in tool/publish.py (GITHUB_REPO).

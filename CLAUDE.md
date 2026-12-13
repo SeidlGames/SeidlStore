@@ -47,7 +47,11 @@ publishing anything, and send agents in the app repositories there.**
   commit 483d954). The Store repository has no `keystore.properties` (the owner meant to create
   one; it was not there), so that publish took the password from SeidlGames'
   `android/key.properties` through `$SEIDL_KS_PASS`, with the owner's permission for that one
-  run. Until the file exists, every publish needs the owner (the password, or that permission).
+  run. Since 13:05 the file exists at the project root with the template's placeholders (mode
+  600) for the owner to fill in; until then Gradle and `publish.py` treat it as absent, and every
+  publish needs the owner. Leak guards from the same hour: `tool/check_secrets.sh` as the
+  pre-commit hook of this clone (`core.hooksPath tool/hooks`) and the first step of the
+  Catalogue workflow; the rules are in WORKFLOW.md, "Secrets".
 - Debug builds take a test catalogue. Serve a folder holding an `apps.json` and the APKs
   (`python3 -m http.server 8765`), run `adb reverse tcp:8765 tcp:8765`, then
   `adb shell am start -n eu.seidl.store.debug/eu.seidl.store.MainActivity --es catalog_url http://127.0.0.1:8765/apps.json`
@@ -137,4 +141,8 @@ and may add or edit their own `catalog/apps/<id>.json`.
   `-memory 3072 -no-window`, ports 5590–5594, AVD names starting with `store-`; kill it after each
   test pass; never touch other sessions' emulators.
 - Never install on a physical phone unless the owner says so.
+- The Seidl key's passwords (`keystore.properties`, SeidlGames' `android/key.properties`,
+  `$SEIDL_KS_PASS`): never read, print, paste or copy them, not into chat, the hub, docs or
+  memory. The tools read the file themselves; if a publish needs the password and the file is
+  unfilled, stop and report the command for the owner.
 - The owner follows through the hub chat: questions and file paths go into the final report.
