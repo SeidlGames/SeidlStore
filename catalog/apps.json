@@ -1,6 +1,27 @@
 {
   "schema": 1,
-  "updated": "",
-  "signer": "",
-  "apps": []
+  "updated": "2026-12-13T10:48:09Z",
+  "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
+  "apps": [
+    {
+      "id": "store",
+      "package": "eu.seidl.store",
+      "name": "Seidl Store",
+      "summary": {
+        "en": "The store for the Seidl apps: install them and keep them current.",
+        "de": "Der Store für die Seidl-Apps: installieren und aktuell halten."
+      },
+      "versionName": "0.1.0",
+      "versionCode": 1,
+      "minSdk": 33,
+      "size": 2135169,
+      "sha256": "f295a00f6ed9c473fe6ac0b5ccc279565689222895951db872d7efd81291416e",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/store-v0.1.0/SeidlStore-0.1.0-1.apk",
+      "released": "2026-12-13",
+      "changelog": {
+        "en": "First release.",
+        "de": "Erste Version."
+      }
+    }
+  ]
 }
