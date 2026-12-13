@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="112" height="112" role="img" aria-label="Seidl Store">
   <title>Seidl Store</title>
-  <g transform="translate(-26 -26)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M64.87,39.03A18.5,18.5 0 1 1 43.13,39.03" stroke="currentColor" stroke-width="10.5" stroke-opacity="0.45"/>
-    <path d="M54,27V61.5M45,52.5L54,61.5L63,52.5" stroke="currentColor" stroke-width="8"/>
+  <g transform="translate(-26 -26)">
+    <path d="M36.5,32H47.5A4.5,4.5 0 0 1 52,36.5V47.5A4.5,4.5 0 0 1 47.5,52H36.5A4.5,4.5 0 0 1 32,47.5V36.5A4.5,4.5 0 0 1 36.5,32Z" fill="currentColor"/>
+    <path d="M60.5,32H71.5A4.5,4.5 0 0 1 76,36.5V47.5A4.5,4.5 0 0 1 71.5,52H60.5A4.5,4.5 0 0 1 56,47.5V36.5A4.5,4.5 0 0 1 60.5,32Z" fill="currentColor"/>
+    <path d="M36.5,56H47.5A4.5,4.5 0 0 1 52,60.5V71.5A4.5,4.5 0 0 1 47.5,76H36.5A4.5,4.5 0 0 1 32,71.5V60.5A4.5,4.5 0 0 1 36.5,56Z" fill="currentColor"/>
+    <path d="M66,58V68.2M60,62.2L66,68.2L72,62.2" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M58,74H74" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>

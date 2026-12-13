@@ -2,8 +2,6 @@
 <resources>
     <!-- Must equal DarkBackground in ui/theme/Color.kt (no white flash in dark mode). -->
     <color name="window_background">#FF201E1D</color>
-    <color name="mark_ring">#FF4A453F</color>
-    <color name="mark_arrow">#FF9DAD82</color>
     <!-- Wordmark (tool/render_wordmark.py): SEIDL in the text colour, the product word muted. -->
     <color name="wordmark_seidl">#FFEEE7DB</color>
     <color name="wordmark_product">#FFC0B6A5</color>

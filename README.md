@@ -16,9 +16,19 @@ Paper and ink, Figtree, the Seidl mark: the same look as the apps.
 
 ## Install the Store on a phone
 
-Download `SeidlStore-<version>-<code>.apk` from the release tagged `store-v…` and open it.
-Android 13 or newer. Allow "Install unknown apps" for Seidl Store when asked (Settings in the
-Store has the button); updates of apps the Store installed then run without a dialog.
+1. On the phone, open the [latest Store release](../../releases/latest) and download
+   `SeidlStore-<version>-<code>.apk`. Android 13 or newer.
+2. Open the download. Android asks once to allow the browser (or the Files app) to install
+   unknown apps; allow it and install. Play Protect may warn about an unknown developer: "Install
+   anyway" (the APK is signed with the Seidl key, see `catalog/signer.txt`).
+3. Open Seidl Store and allow notifications when asked. In Settings, tap "Allow installing from
+   Seidl Store" and turn it on in the Android page that opens. Installs from the Store now work;
+   updates of apps the Store installed run without a dialog.
+4. The list shows every app in the catalogue. An app appears there once its repository has
+   published a release through [WORKFLOW.md](WORKFLOW.md).
+
+Only the Store itself needs the browser; everything else, the Store's own updates included,
+comes through the Store.
 
 ## Build
 

@@ -39,8 +39,8 @@ android {
         targetSdk = 37
         // Raise both for every publish (tool/publish.py refuses an APK whose versionCode is not
         // higher than the one in the catalogue).
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
 
         buildConfigField("String", "CATALOG_URL", "\"$catalogUrl\"")
         buildConfigField("String", "STORE_REPO", "\"$storeRepo\"")

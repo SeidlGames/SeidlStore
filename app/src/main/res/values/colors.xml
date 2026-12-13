@@ -4,10 +4,6 @@
     <color name="window_background">#FFF5EAD8</color>
     <!-- Launcher icon: ink background (SeidlInk); the mark's colours are in the drawable. -->
     <color name="ic_launcher_background">#FF201E1D</color>
-    <!-- The mark (splash, in the app) on paper; values-night: on ink. Written by
-         tool/render_brand.py's DAY / NIGHT: the ring and the arrow. -->
-    <color name="mark_ring">#FFD9CEBB</color>
-    <color name="mark_arrow">#FF728157</color>
     <!-- Wordmark (tool/render_wordmark.py): SEIDL in the text colour, the product word muted. -->
     <color name="wordmark_seidl">#FF201E1D</color>
     <color name="wordmark_product">#FF645C50</color>
