@@ -1,8 +1,28 @@
 {
   "schema": 1,
-  "updated": "2026-12-13T11:58:41Z",
+  "updated": "2026-12-13T12:16:06Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
+    {
+      "id": "games",
+      "package": "eu.seidl.games",
+      "name": "Seidl Games",
+      "summary": {
+        "en": "Ten games for up to four people, on one device or on up to four phones at the table, fully offline.",
+        "de": "Zehn Spiele für bis zu vier Leute, an einem Gerät oder auf bis zu vier Handys am Tisch, ganz ohne Internet."
+      },
+      "versionName": "1.1.0",
+      "versionCode": 3,
+      "minSdk": 24,
+      "size": 21094684,
+      "sha256": "aa42b3103473add8f4e64d838a52e3255c0ad6731ceab3f7e794f07807fb9d33",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/games-v1.1.0/SeidlGames-1.1.0-3.apk",
+      "released": "2026-12-13",
+      "changelog": {
+        "en": "A border around the screen now shows whose turn it is, and foldables and tablets get boards side by side and a table mode. New: Tic Tac Toe “Stacking”, Search Grid “Wraparound”, animal pictures in Pairs and a rolling die.",
+        "de": "Ein Rand um den Bildschirm zeigt jetzt, wer dran ist; Foldables und Tablets bekommen Bretter nebeneinander und einen Tischmodus. Neu: Tic Tac Toe „Stapeln“, Suchgitter „Rundum“, Tierbilder in Paarweise und ein rollender Würfel."
+      }
+    },
     {
       "id": "store",
       "package": "eu.seidl.store",
