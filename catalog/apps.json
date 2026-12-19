@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-13T16:54:55Z",
+  "updated": "2026-12-19T16:11:40Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
     {
@@ -71,16 +71,16 @@
         "en": "Log what you eat and see today's calories. No account, no ads, no tracking.",
         "de": "Eintragen, was du isst, und die Kalorien des Tages sehen. Kein Konto, keine Werbung, kein Tracking."
       },
-      "versionName": "0.2.0",
-      "versionCode": 2,
+      "versionName": "0.3.0",
+      "versionCode": 3,
       "minSdk": 33,
       "size": 18979660,
-      "sha256": "8dc35f74a182c47e4bae44201c10eabd3279fce8665686ccfcb956994c75a5b5",
-      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/health-v0.2.0/SeidlHealth-0.2.0-2.apk",
-      "released": "2026-12-13",
+      "sha256": "b2e08b8035872931a2b75da6c56844426a367b8f0c4c06e3b293763349290ff6",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/health-v0.3.0/SeidlHealth-0.3.0-3.apk",
+      "released": "2026-12-19",
       "changelog": {
-        "en": "First release in the Seidl Store: log food by scan or search, a home-screen widget with its own colours, backup file, reminders.",
-        "de": "Erste Version im Seidl Store: Essen per Scan oder Suche eintragen, ein Widget mit eigenen Farben, Sicherungsdatei, Erinnerungen."
+        "en": "On a past day, an entry's menu now has \"Log for today\" (meal prep). The widget now turns to the new day reliably at midnight and drops its undo line after about three minutes.",
+        "de": "An einem vergangenen Tag hat das Menü eines Eintrags jetzt „Für heute eintragen“ (fürs Vorkochen). Das Widget wechselt um Mitternacht zuverlässig auf den neuen Tag und blendet „Rückgängig“ nach etwa drei Minuten aus."
       }
     },
     {
