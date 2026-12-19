@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-19T16:11:40Z",
+  "updated": "2026-12-19T18:17:34Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
     {
@@ -71,16 +71,16 @@
         "en": "Log what you eat and see today's calories. No account, no ads, no tracking.",
         "de": "Eintragen, was du isst, und die Kalorien des Tages sehen. Kein Konto, keine Werbung, kein Tracking."
       },
-      "versionName": "0.3.0",
-      "versionCode": 3,
+      "versionName": "0.3.1",
+      "versionCode": 4,
       "minSdk": 33,
-      "size": 18979660,
-      "sha256": "b2e08b8035872931a2b75da6c56844426a367b8f0c4c06e3b293763349290ff6",
-      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/health-v0.3.0/SeidlHealth-0.3.0-3.apk",
+      "size": 18996044,
+      "sha256": "1e702ba0aa0b7b12ef8d1c0050b996189f39e56026548ce44e3005141bf9af24",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/health-v0.3.1/SeidlHealth-0.3.1-4.apk",
       "released": "2026-12-19",
       "changelog": {
-        "en": "On a past day, an entry's menu now has \"Log for today\" (meal prep). The widget now turns to the new day reliably at midnight and drops its undo line after about three minutes.",
-        "de": "An einem vergangenen Tag hat das Menü eines Eintrags jetzt „Für heute eintragen“ (fürs Vorkochen). Das Widget wechselt um Mitternacht zuverlässig auf den neuen Tag und blendet „Rückgängig“ nach etwa drei Minuten aus."
+        "en": "The widget shows the same numbers on the cover and on the inner screen again: a copy that missed an update is redrawn within seconds.",
+        "de": "Das Widget zeigt auf dem Außen- und dem Innendisplay wieder dieselben Zahlen: Eine Kopie, die ein Update verpasst hat, wird nach Sekunden neu gezeichnet."
       }
     },
     {
