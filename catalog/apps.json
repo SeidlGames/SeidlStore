@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-30T16:06:58Z",
+  "updated": "2026-12-30T16:20:24Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
     {
@@ -111,16 +111,16 @@
         "en": "The store for the Seidl apps: install them and keep them current.",
         "de": "Der Store für die Seidl-Apps: installieren und aktuell halten."
       },
-      "versionName": "0.1.2",
-      "versionCode": 3,
+      "versionName": "0.1.3",
+      "versionCode": 4,
       "minSdk": 33,
-      "size": 2139265,
-      "sha256": "a5f707ab8f6d04ae7044153033ad505ae89c9902b862409ab452055faf31ac08",
-      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/store-v0.1.2/SeidlStore-0.1.2-3.apk",
-      "released": "2026-12-13",
+      "size": 2148746,
+      "sha256": "cecb2f2bae72be83f24c6476f5c33d04dff1eafded689c7390eb12aa64d6f64b",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/store-v0.1.3/SeidlStore-0.1.3-4.apk",
+      "released": "2026-12-30",
       "changelog": {
-        "en": "Recognises Samsung's Auto Blocker and says what to change.",
-        "de": "Erkennt Samsungs Automatische Sperre und sagt, was zu ändern ist."
+        "en": "Safer and steadier: the Store checks every file more strictly before installing it, a refresh no longer breaks a running download, and an install you left unanswered can be started again. Downloads are removed once an app is installed.",
+        "de": "Sicherer und zuverlässiger: Der Store prüft jede Datei vor dem Installieren strenger, ein Aktualisieren der Liste bricht laufende Downloads nicht mehr ab, und eine unbeantwortete Installation lässt sich neu starten. Downloads werden nach dem Installieren gelöscht."
       }
     }
   ]
