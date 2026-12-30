@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-30T18:35:58Z",
+  "updated": "2026-12-30T18:37:36Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
     {
@@ -91,16 +91,16 @@
         "en": "A plain recipe book for the week and the shopping list, shared with your household without a server.",
         "de": "Ein schlichtes Rezeptbuch für die Woche und den Einkauf, mit dem Haushalt geteilt, ohne Server."
       },
-      "versionName": "0.3.0",
-      "versionCode": 3,
+      "versionName": "0.3.1",
+      "versionCode": 4,
       "minSdk": 33,
       "size": 3340124,
-      "sha256": "a192dd91bed75eb18efde2320bfd19fc9f6563dadad4888ee2c08f21d59c3f03",
-      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/recipes-v0.3.0/SeidlRecipes-0.3.0-3.apk",
+      "sha256": "0844755fe9a4e84aac3b544c528a43f233b6a3e091c440ea079a6c5e78160f42",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/recipes-v0.3.1/SeidlRecipes-0.3.1-4.apk",
       "released": "2026-12-30",
       "changelog": {
-        "en": "Add a recipe from photos or screenshots, handwritten ones too; see estimated calories and macros per portion; rate recipes with 0 to 5 stars. Also fixes for swiping, household syncing and recipe files.",
-        "de": "Rezepte vom Foto oder Screenshot übernehmen, auch handgeschriebene; geschätzte Kalorien und Makros pro Portion; Rezepte mit 0 bis 5 Sternen bewerten. Dazu Korrekturen beim Wischen, beim Abgleich im Haushalt und bei Rezeptdateien."
+        "en": "The cloud backup works again however many photos you have: it keeps your recipes and settings, without photos. Photos still move in a direct phone-to-phone transfer and come back with a household merge. Photos no recipe uses any more are removed after 30 days. Also fixes the recipe beside the list showing the previous recipe's photo.",
+        "de": "Die Cloud-Sicherung klappt wieder, egal wie viele Fotos du hast: Sie enthält Rezepte und Einstellungen, ohne Fotos. Fotos kommen beim Umzug von Handy zu Handy und beim Abgleich im Haushalt mit. Fotos, die kein Rezept mehr verwendet, werden nach 30 Tagen entfernt. Dazu behoben: Das Rezept neben der Liste zeigte manchmal das Foto des vorigen Rezepts."
       }
     },
     {
