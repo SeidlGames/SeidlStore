@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-19T19:32:06Z",
+  "updated": "2026-12-30T16:06:33Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
     {
@@ -51,16 +51,16 @@
         "en": "Your habits, one list, one tap a day. A home-screen widget keeps the streak in sight.",
         "de": "Deine Gewohnheiten, eine Liste, ein Tippen am Tag. Ein Widget behält die Serie im Blick."
       },
-      "versionName": "1.1.0",
-      "versionCode": 2,
+      "versionName": "1.1.1",
+      "versionCode": 3,
       "minSdk": 33,
       "size": 4340310,
-      "sha256": "1969cd43c5303cdeb1a1da21e35474eacd0e8b9baf09cc333a8267034b829f80",
-      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/habits-v1.1.0/SeidlHabits-1.1.0-2.apk",
-      "released": "2026-12-13",
+      "sha256": "ef8ff670a69dbf4dd1cc746164b513bdbe684af766d3a4a9d4a4bf0946efba54",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/habits-v1.1.1/SeidlHabits-1.1.1-3.apk",
+      "released": "2026-12-30",
       "changelog": {
-        "en": "First release in the Seidl Store. New since 1.0: list and detail side by side on the Fold's inner screen, a backup file, and colour and opacity for the widget.",
-        "de": "Erste Fassung im Seidl Store. Neu seit 1.0: Liste und Details nebeneinander auf dem Innendisplay des Fold, eine Sicherungsdatei, Farbe und Deckkraft für das Widget."
+        "en": "The widget now shows the same up-to-date marks on every screen, also after midnight. Reminders ring reliably even if you tick a habit just as they are due. Damaged backup files are refused safely.",
+        "de": "Das Widget zeigt jetzt auf jedem Bildschirm denselben aktuellen Stand, auch nach Mitternacht. Erinnerungen klingeln zuverlässig, auch wenn du genau dann eine Gewohnheit abhakst. Beschädigte Sicherungsdateien werden sicher abgelehnt."
       }
     },
     {
