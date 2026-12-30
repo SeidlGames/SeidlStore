@@ -1,8 +1,28 @@
 {
   "schema": 1,
-  "updated": "2026-12-30T18:37:36Z",
+  "updated": "2026-12-30T22:27:10Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
+    {
+      "id": "cats",
+      "package": "eu.seidl.cats",
+      "name": "Seidl Cats",
+      "summary": {
+        "en": "A diary for your cat: food, water, litter box and how she is, weighed and written down in seconds.",
+        "de": "Ein Tagebuch für deine Katze: Fressen, Wasser, Klo und wie es ihr geht, in Sekunden gewogen und eingetragen."
+      },
+      "versionName": "0.1.0",
+      "versionCode": 1,
+      "minSdk": 33,
+      "size": 2945681,
+      "sha256": "f64c6768fb597b8a8ba7c26c5f7759ab51253f8f973b8a1971b27a218cd9a099",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/cats-v0.1.0/SeidlCats-0.1.0-1.apk",
+      "released": "2026-12-30",
+      "changelog": {
+        "en": "First version: food and water by weight, litter box, accidents, diary, history, a report for the vet and a reminder for the next plate. Everything stays on this phone.",
+        "de": "Erste Version: Fressen und Wasser nach Gewicht, Klo, Daneben, Tagebuch, Verlauf, Bericht für die Tierärztin und Erinnerung an den nächsten Teller. Alles bleibt auf diesem Handy."
+      }
+    },
     {
       "id": "clock",
       "package": "eu.seidl.clock",
