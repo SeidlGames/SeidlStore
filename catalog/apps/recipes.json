@@ -3,8 +3,8 @@
   "package": "eu.seidl.recipes",
   "name": "Seidl Recipes",
   "summary": {
-    "en": "A plain recipe book for the week and the shopping list, shared with your household without a server.",
-    "de": "Ein schlichtes Rezeptbuch für die Woche und den Einkauf, mit dem Haushalt geteilt, ohne Server."
+    "en": "A plain recipe book for the week and the shopping list, shared live and encrypted with your household.",
+    "de": "Ein schlichtes Rezeptbuch für die Woche und den Einkauf, live und verschlüsselt mit dem Haushalt geteilt."
   },
   "repo": "../SeidlRecipes",
   "build": {
