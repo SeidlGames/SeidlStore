@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-30T17:24:57Z",
+  "updated": "2026-12-30T18:35:58Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
     {
@@ -71,16 +71,16 @@
         "en": "Log what you eat and see today's calories. No account, no ads, no tracking.",
         "de": "Eintragen, was du isst, und die Kalorien des Tages sehen. Kein Konto, keine Werbung, kein Tracking."
       },
-      "versionName": "0.3.3",
-      "versionCode": 6,
+      "versionName": "0.3.4",
+      "versionCode": 7,
       "minSdk": 33,
-      "size": 18996156,
-      "sha256": "e5a5a27983cf693855cd966ce8106949d80a15e943340b1925a5e507ee16bd47",
-      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/health-v0.3.3/SeidlHealth-0.3.3-6.apk",
+      "size": 18979772,
+      "sha256": "1a482562f75b2bf4af027a2f010d4f20db6d2fd8dfc6c723935a823729d0cd11",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/health-v0.3.4/SeidlHealth-0.3.4-7.apk",
       "released": "2026-12-30",
       "changelog": {
-        "en": "The widget's refresh arrow now sits in its bottom right corner with a much bigger touch area; Scan and Search moved aside for it. Fixed: a quick double tap no longer logs a food twice, and a tile for a recipe over 5 kg no longer closes the app.",
-        "de": "Der Kreispfeil des Widgets sitzt jetzt in der rechten unteren Ecke und ist viel leichter zu treffen; Scannen und Suchen sind dafür zur Seite gerückt. Behoben: Schnelles Doppeltippen trägt nicht mehr doppelt ein, und die Kachel eines Rezepts über 5 kg beendet die App nicht mehr."
+        "en": "The barcode scanner (a Google component) no longer collects or sends usage statistics; what it had stored on the phone is deleted. Scanning works as before.",
+        "de": "Der Barcode-Scanner (eine Google-Komponente) sammelt und sendet keine Nutzungsstatistik mehr; was er davon auf dem Handy gespeichert hatte, wird gelöscht. Scannen funktioniert wie bisher."
       }
     },
     {
