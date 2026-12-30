@@ -11,8 +11,9 @@ import java.util.concurrent.ConcurrentHashMap
  * system's answer, possibly after the process was restarted). One entry per open session.
  */
 object InstallEvents {
-    /** Told about every finished install, whoever started it (the repository refreshes its state). */
-    fun interface Listener {
+    /** Told about every install that waits or finished, whoever started it (the repository refreshes its state). */
+    interface Listener {
+        fun onWaitingForUser(packageName: String?)
         fun onFinished(packageName: String?, outcome: Installer.Outcome)
     }
 
@@ -27,6 +28,7 @@ object InstallEvents {
     private val pending = ConcurrentHashMap<Int, CompletableDeferred<Installer.Outcome>>()
     private val packages = ConcurrentHashMap<Int, String>()
     private val names = ConcurrentHashMap<Int, String>()
+    private val superseded = ConcurrentHashMap.newKeySet<Int>()
 
     @Volatile
     var listener: Listener? = null
@@ -46,22 +48,36 @@ object InstallEvents {
         names.remove(sessionId)
     }
 
+    /** [sessionId] is about to be abandoned for a newer one: its end is no news to anybody. */
+    fun supersede(sessionId: Int) {
+        superseded += sessionId
+        forget(sessionId)
+    }
+
     fun userActionNeeded(context: Context, sessionId: Int, packageName: String?, confirm: Intent) {
         val pkg = packageName ?: packages[sessionId]
         val name = names[sessionId]
+        if (sessionId in superseded) return
         if (AppVisibility.inForeground) {
             try {
-                context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                // CLEAR_TASK: an unanswered dialog of an earlier, abandoned session would come up
+                // again instead, and its "Install" does nothing.
+                context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
             } catch (e: Exception) {
                 Log.w("SeidlStore", "Could not open the install confirmation; notifying instead", e)
                 userActionHandler?.onUserActionNeeded(context, pkg, name, confirm)
             }
         } else {
-            userActionHandler?.onUserActionNeeded(context, pkg, name, confirm)
+            userActionHandler?.onUserActionNeeded(context, pkg, name, confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         }
+        // The rest is up to the person, who may never answer: nobody waits for that. The end
+        // comes through [finished].
+        listener?.onWaitingForUser(pkg)
+        pending[sessionId]?.complete(Installer.Outcome.WaitingForUser)
     }
 
     fun finished(sessionId: Int, packageName: String?, outcome: Installer.Outcome) {
+        if (superseded.remove(sessionId)) return
         val pkg = packageName ?: packages[sessionId]
         pending.remove(sessionId)?.complete(outcome)
         packages.remove(sessionId)

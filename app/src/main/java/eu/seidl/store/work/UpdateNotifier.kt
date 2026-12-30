@@ -66,6 +66,10 @@ class UpdateNotifier(private val context: Context) : InstallEvents.UserActionHan
         notify(ID_CONFIRM_BASE + packageName.hashCode(), context.getString(R.string.notify_finish_title, label), context.getString(R.string.notify_finish_text), pending)
     }
 
+    /** The install is over: its "tap to confirm" leads nowhere now. */
+    fun clearConfirm(packageName: String) =
+        NotificationManagerCompat.from(context).cancel(ID_CONFIRM_BASE + packageName.hashCode())
+
     fun clearUpdates() = NotificationManagerCompat.from(context).cancel(ID_UPDATES)
 
     private fun appName(packageName: String): String = runCatching {

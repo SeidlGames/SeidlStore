@@ -11,6 +11,7 @@ import eu.seidl.store.work.UpdateNotifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import java.io.File
 
 /** Hand-wired dependencies (no DI framework), one per process. */
 class AppContainer(context: Context) {
@@ -23,7 +24,7 @@ class AppContainer(context: Context) {
         prefs = prefs,
         source = CatalogSource(prefs),
         installed = installed,
-        downloader = Downloader(context),
+        downloader = Downloader(File(context.cacheDir, "apk")),
         installer = Installer(context),
         notifier = notifier,
         scope = appScope,

@@ -7,11 +7,13 @@ import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.os.Build
 import eu.seidl.store.BuildConfig
+import eu.seidl.store.data.Downloader
 import eu.seidl.store.data.Downloader.Companion.toHex
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
+import java.security.DigestOutputStream
 import java.security.MessageDigest
 
 /**
@@ -41,20 +43,33 @@ class Installer(private val context: Context) {
     }
 
     /**
-     * Checks the APK (package name, signer) and commits it. [catalogSigner] is the catalogue's
-     * expected certificate (null: not given). [waitForUser]: how long to wait for the user's
-     * confirmation before returning [Outcome.WaitingForUser]; the install goes on regardless.
+     * Checks the APK (package name, version, signer, and [sha256] over the very bytes handed to
+     * the system) and commits it. [catalogSigner] is the catalogue's certificate (null: not
+     * given); only a debug build goes by it. [wait]: how long to wait for the system's answer
+     * before returning [Outcome.WaitingForUser]; the install goes on regardless.
      * [name] is shown when the user has to be asked to finish it (a first install has no label yet).
      */
     suspend fun install(
         packageName: String,
         apk: File,
+        versionCode: Long,
+        sha256: String,
         catalogSigner: String?,
-        waitForUser: Long = FOREGROUND_WAIT_MS,
+        wait: Long = FOREGROUND_WAIT_MS,
         name: String = packageName,
     ): Outcome = withContext(Dispatchers.IO) {
-        verify(packageName, apk, catalogSigner)
+        verify(packageName, apk, versionCode, catalogSigner)
         val installer = context.packageManager.packageInstaller
+        // An earlier attempt nobody confirmed, or one cut off by the process ending, still holds
+        // a copy of its APK in the system.
+        installer.mySessions.filter { it.appPackageName == packageName }.forEach {
+            InstallEvents.supersede(it.sessionId)
+            try {
+                installer.abandonSession(it.sessionId)
+            } catch (_: Exception) {
+                // It ended by itself in the meantime.
+            }
+        }
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(packageName)
             setSize(apk.length())
@@ -68,8 +83,10 @@ class Installer(private val context: Context) {
         try {
             installer.openSession(sessionId).use { session ->
                 session.openWrite("base.apk", 0, apk.length()).use { out ->
-                    apk.inputStream().use { it.copyTo(out) }
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    apk.inputStream().use { it.copyTo(DigestOutputStream(out, digest)) }
                     session.fsync(out)
+                    if (digest.digest().toHex() != sha256) throw Downloader.ChecksumMismatch()
                 }
                 val intent = Intent(context, InstallReceiver::class.java)
                     .setAction(InstallReceiver.ACTION)
@@ -88,11 +105,11 @@ class Installer(private val context: Context) {
             }
             throw e
         }
-        withTimeoutOrNull(waitForUser) { result.await() } ?: Outcome.WaitingForUser
+        withTimeoutOrNull(wait) { result.await() } ?: Outcome.WaitingForUser
     }
 
-    /** The APK must be the named package and carry the Seidl certificate. */
-    private fun verify(packageName: String, apk: File, catalogSigner: String?) {
+    /** The APK must be the named package in the announced version and carry the Seidl certificate. */
+    private fun verify(packageName: String, apk: File, versionCode: Long, catalogSigner: String?) {
         val info = context.packageManager.getPackageArchiveInfo(
             apk.path,
             PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong()),
@@ -100,24 +117,30 @@ class Installer(private val context: Context) {
         if (info.packageName != packageName) {
             throw RefusedException("The APK is ${info.packageName}, not $packageName")
         }
+        if (info.longVersionCode != versionCode) {
+            throw RefusedException("The APK is version ${info.longVersionCode}, not $versionCode")
+        }
         val signers = info.signingInfo?.apkContentsSigners?.map { sha256(it.toByteArray()) }.orEmpty()
         if (signers.isEmpty()) throw RefusedException("The APK is not signed")
-        val expected = buildSet {
-            // The release store trusts only its own certificate; the debug build is signed with
-            // the debug key, so it goes by the catalogue's value alone.
-            if (!BuildConfig.DEBUG) ownSigner?.let { add(it) }
-            catalogSigner?.let { add(it) }
-        }
-        if (expected.isNotEmpty() && signers.none { it in expected }) {
+        if (!trusted(signers, BuildConfig.DEBUG, ownSigner, catalogSigner)) {
             throw RefusedException("Not signed with the Seidl key")
         }
     }
 
     companion object {
-        /** In the foreground the dialog is on screen; waiting longer than this means the user left. */
+        /**
+         * The release store trusts its own certificate and nothing else, whatever the catalogue
+         * says. The debug build is signed with the debug key, so it goes by the catalogue's value
+         * (none given: the checksum alone).
+         */
+        fun trusted(signers: List<String>, debug: Boolean, own: String?, catalog: String?): Boolean =
+            if (debug) signers.isNotEmpty() && (catalog == null || catalog in signers)
+            else own != null && own in signers
+
+        /** In the foreground: longer than Android needs for any of the apps. */
         const val FOREGROUND_WAIT_MS = 10 * 60 * 1000L
 
-        /** In the background nobody confirms; hand the rest to the notification quickly. */
+        /** In the background the worker goes on with the next app sooner. */
         const val BACKGROUND_WAIT_MS = 60 * 1000L
 
         fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).toHex()

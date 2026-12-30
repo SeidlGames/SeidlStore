@@ -64,4 +64,17 @@ class CatalogTest {
         val broken = json.replace(""""url": """, """"link": """)
         assertThrows(org.json.JSONException::class.java) { Catalog.parse(broken) }
     }
+
+    @Test
+    fun aPackageListedTwiceCountsOnce() {
+        val entry = json.substringAfter("\"apps\": [").substringBeforeLast("]")
+        val catalog = Catalog.parse("""{"schema": 1, "apps": [$entry, $entry]}""")
+        assertThat(catalog.apps).hasSize(1)
+    }
+
+    @Test
+    fun refusesAPackageThatIsAPath() {
+        val broken = json.replace("\"eu.seidl.habits\"", "\"../../files/x\"")
+        assertThrows(IllegalArgumentException::class.java) { Catalog.parse(broken) }
+    }
 }

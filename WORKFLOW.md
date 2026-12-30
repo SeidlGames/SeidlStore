@@ -65,7 +65,7 @@ Paste this to the session of an app (Habits, Health, Clock, Games) when it shoul
    phone: Seidl Store ◀──(5) reads raw.githubusercontent.com/SeidlGames/SeidlStore/main/catalog/apps.json
           │
           ├── every 6 h in the background, and when opened
-          ├── downloads the APK, checks SHA-256 and the Seidl signing certificate
+          ├── downloads the APK, checks SHA-256, package, version and the Seidl signing certificate
           └── PackageInstaller: updates without a dialog (apps the Store installed), else asks once
 ```
 

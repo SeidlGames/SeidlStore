@@ -11,6 +11,23 @@ import kotlinx.coroutines.flow.asStateFlow
 class StorePrefs(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("store", Context.MODE_PRIVATE)
 
+    /**
+     * What is true of this phone only, left out of the backup (data_extraction_rules.xml): on a
+     * new phone the permission has to be asked for again, and nothing has blocked an install yet.
+     */
+    private val device: SharedPreferences = context.getSharedPreferences("store_device", Context.MODE_PRIVATE)
+
+    init {
+        // Up to 0.1.2 both lay with the settings.
+        if (prefs.contains(KEY_NOTIFICATIONS_ASKED) || prefs.contains(KEY_INSTALL_BLOCKED_AT)) {
+            device.edit(commit = true) {
+                putBoolean(KEY_NOTIFICATIONS_ASKED, prefs.getBoolean(KEY_NOTIFICATIONS_ASKED, false))
+                putLong(KEY_INSTALL_BLOCKED_AT, prefs.getLong(KEY_INSTALL_BLOCKED_AT, 0L))
+            }
+            prefs.edit { remove(KEY_NOTIFICATIONS_ASKED).remove(KEY_INSTALL_BLOCKED_AT) }
+        }
+    }
+
     data class Settings(
         /** Look for updates in the background (WorkManager, about every six hours). */
         val backgroundCheck: Boolean,
@@ -56,8 +73,8 @@ class StorePrefs(context: Context) {
 
     /** The notification permission was asked for once (Android asks at most twice anyway). */
     var notificationsAsked: Boolean
-        get() = prefs.getBoolean(KEY_NOTIFICATIONS_ASKED, false)
-        set(value) = prefs.edit { putBoolean(KEY_NOTIFICATIONS_ASKED, value) }
+        get() = device.getBoolean(KEY_NOTIFICATIONS_ASKED, false)
+        set(value) = device.edit { putBoolean(KEY_NOTIFICATIONS_ASKED, value) }
 
     /**
      * When the phone itself last refused an install (Samsung's Automatische Sperre, a policy),
@@ -65,8 +82,8 @@ class StorePrefs(context: Context) {
      * announces updates instead of trying to install them.
      */
     var installBlockedAt: Long
-        get() = prefs.getLong(KEY_INSTALL_BLOCKED_AT, 0L)
-        set(value) = prefs.edit { putLong(KEY_INSTALL_BLOCKED_AT, value) }
+        get() = device.getLong(KEY_INSTALL_BLOCKED_AT, 0L)
+        set(value) = device.edit { putLong(KEY_INSTALL_BLOCKED_AT, value) }
 
     /** Debug builds only: pretend to be a Samsung phone (the Automatische Sperre texts and buttons). */
     var debugSamsung: Boolean

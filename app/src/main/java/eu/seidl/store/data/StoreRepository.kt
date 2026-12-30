@@ -8,14 +8,19 @@ import eu.seidl.store.install.InstallFailure
 import eu.seidl.store.install.Installer
 import eu.seidl.store.install.Phone
 import eu.seidl.store.work.UpdateNotifier
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 
 /** What is going on with one app right now. */
 sealed interface Progress {
@@ -43,7 +48,8 @@ data class AppRow(
             else -> Status.UP_TO_DATE
         }
 
-    val busy: Boolean get() = progress != null
+    /** Something runs by itself. Waiting for the person does not count: they may tap again instead. */
+    val busy: Boolean get() = progress != null && progress != Progress.WaitingForUser
 }
 
 /** [BLOCKED]: the phone itself refused (Samsung's Automatische Sperre, a policy), see [InstallFailure]. */
@@ -80,8 +86,12 @@ class StoreRepository(
     private val _state = MutableStateFlow(StoreState(lastCheck = prefs.lastCheck, blockedSince = prefs.installBlockedAt))
     val state: StateFlow<StoreState> = _state.asStateFlow()
 
+    @Volatile
     private var catalog: Catalog = Catalog.EMPTY
     private val jobs = HashMap<String, Job>()
+
+    /** One download and install per package at a time: the screen and the worker share the files. */
+    private val locks = ConcurrentHashMap<String, Mutex>()
 
     /** The store itself last: its update restarts the process. (Before `init`, which sorts.) */
     private val rowOrder = compareBy<AppRow>({ it.isSelf }, { it.app.name })
@@ -98,9 +108,17 @@ class StoreRepository(
         return try {
             val fetched = source.fetch()
             apply(fetched)
-            downloader.cleanup(fetched)
+            _state.value.rows.let { rows ->
+                downloader.cleanup(
+                    wanted = rows.filter { it.status != Status.UP_TO_DATE }.map { it.app },
+                    busy = rows.filter { it.progress != null }.map { it.app.packageName }.toSet(),
+                )
+            }
             _state.update { it.copy(refreshing = false, catalogError = null, lastCheck = prefs.lastCheck, loadedOnce = true) }
             true
+        } catch (e: CancellationException) {
+            _state.update { it.copy(refreshing = false) }
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "Catalogue refresh failed", e)
             val error = if (e is IOException) StoreError.NETWORK else StoreError.CATALOG
@@ -133,16 +151,36 @@ class StoreRepository(
         jobs[packageName] = scope.launch { installNow(row.app, Installer.FOREGROUND_WAIT_MS) }
     }
 
+    /** Everything that is new; the store itself once the others are through, because its update ends this process. */
     fun updateAll() {
-        _state.value.updates.forEach { install(it.app.packageName) }
+        val (self, others) = _state.value.updates.partition { it.isSelf }
+        others.forEach { install(it.app.packageName) }
+        val row = self.firstOrNull() ?: return
+        val pkg = row.app.packageName
+        if (jobs[pkg]?.isActive == true) return
+        val before = others.mapNotNull { jobs[it.app.packageName] }
+        setRow(pkg, progress = Progress.Downloading(0f), error = null)
+        jobs[pkg] = scope.launch {
+            before.joinAll()
+            installNow(row.app, Installer.FOREGROUND_WAIT_MS)
+        }
     }
 
     /**
      * Downloads and installs one app, updating the row along the way. Returns the outcome, or null
      * when it failed before the system was asked (the row shows the error).
      */
-    suspend fun installNow(app: CatalogApp, waitForUser: Long): Installer.Outcome? {
+    suspend fun installNow(app: CatalogApp, wait: Long): Installer.Outcome? =
+        locks.getOrPut(app.packageName) { Mutex() }.withLock { installLocked(app, wait) }
+
+    private suspend fun installLocked(app: CatalogApp, wait: Long): Installer.Outcome? {
         val pkg = app.packageName
+        if ((installed.lookup(pkg)?.versionCode ?: -1) >= app.versionCode) {
+            // Whoever held the lock before has just installed it.
+            setRow(pkg, progress = null, error = null)
+            refreshInstalled()
+            return Installer.Outcome.Success
+        }
         if (!installed.canInstall()) {
             setRow(pkg, progress = null, error = StoreError.NOT_ALLOWED)
             return null
@@ -151,17 +189,21 @@ class StoreRepository(
         return try {
             val apk = downloader.download(app) { fraction -> setRow(pkg, progress = Progress.Downloading(fraction)) }
             setRow(pkg, progress = Progress.Installing)
-            val outcome = installer.install(pkg, apk, catalog.signer, waitForUser, name = app.name)
+            val outcome = installer.install(pkg, apk, app.versionCode, app.sha256, catalog.signer, wait, name = app.name)
             when (outcome) {
                 Installer.Outcome.Success -> {
                     setRow(pkg, progress = null, error = null)
                     clearBlock()
                     refreshInstalled()
                 }
-                Installer.Outcome.WaitingForUser -> setRow(pkg, progress = Progress.WaitingForUser)
+                // Not when the end was faster than this coroutine: then the row is done already.
+                Installer.Outcome.WaitingForUser -> if (progressOf(pkg) == Progress.Installing) setRow(pkg, progress = Progress.WaitingForUser)
                 is Installer.Outcome.Failure -> setRow(pkg, progress = null, error = failure(pkg, outcome))
             }
             outcome
+        } catch (e: CancellationException) {
+            setRow(pkg, progress = null)
+            throw e
         } catch (e: Downloader.ChecksumMismatch) {
             setRow(pkg, progress = null, error = StoreError.CHECKSUM)
             null
@@ -179,7 +221,7 @@ class StoreRepository(
     /** The background worker's run: refresh, then install (setting on) or announce the updates. */
     suspend fun backgroundCheck(): Boolean {
         if (!refresh()) return false
-        val updates = _state.value.updates.filter { !it.busy }
+        val updates = _state.value.updates.filter { it.progress == null }
         if (updates.isEmpty()) {
             notifier.clearUpdates()
             return true
@@ -215,13 +257,19 @@ class StoreRepository(
         return true
     }
 
+    override fun onWaitingForUser(packageName: String?) {
+        if (packageName != null) setRow(packageName, progress = Progress.WaitingForUser)
+    }
+
     /** From [InstallEvents]: a session ended, maybe one started before the process was restarted. */
     override fun onFinished(packageName: String?, outcome: Installer.Outcome) {
         if (packageName != null) {
+            notifier.clearConfirm(packageName)
             when (outcome) {
                 Installer.Outcome.Success -> {
                     setRow(packageName, progress = null, error = null)
                     clearBlock()
+                    downloader.discard(packageName)
                 }
                 is Installer.Outcome.Failure -> setRow(packageName, progress = null, error = failure(packageName, outcome))
                 Installer.Outcome.WaitingForUser -> Unit
@@ -264,6 +312,9 @@ class StoreRepository(
         if (!BuildConfig.DEBUG) return
         setRow(packageName, progress = null, error = failure(packageName, Installer.Outcome.Failure(2, "simulated: INSTALL_FAILED_VERIFICATION_FAILURE")))
     }
+
+    private fun progressOf(packageName: String): Progress? =
+        _state.value.rows.firstOrNull { it.app.packageName == packageName }?.progress
 
     private fun setRow(packageName: String, progress: Progress?, error: StoreError? = _state.value.rows.firstOrNull { it.app.packageName == packageName }?.error) {
         _state.update { s ->

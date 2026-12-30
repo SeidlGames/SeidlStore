@@ -43,6 +43,8 @@ data class Catalog(
     companion object {
         const val SCHEMA = 1
 
+        private val PACKAGE = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
+
         val EMPTY = Catalog(SCHEMA, "", null, emptyList())
 
         /** Parses apps.json. Throws (org.json or [IllegalArgumentException]) when it is not a catalogue. */
@@ -55,13 +57,16 @@ data class Catalog(
                 schema = schema,
                 updated = root.optString("updated", ""),
                 signer = root.optString("signer", "").lowercase().ifEmpty { null },
-                apps = List(apps.length()) { app(apps.getJSONObject(it)) },
+                // One entry per package: the list is keyed by it, and a second one would crash the
+                // screen at every start for as long as that catalogue is the cached one.
+                apps = List(apps.length()) { app(apps.getJSONObject(it)) }.distinctBy { it.packageName },
             )
         }
 
         private fun app(o: JSONObject): CatalogApp = CatalogApp(
             id = o.getString("id"),
-            packageName = o.getString("package"),
+            // It becomes part of a file name (Downloader), so it has to be a package name.
+            packageName = o.getString("package").also { require(PACKAGE.matches(it)) { "Not a package name" } },
             name = o.getString("name"),
             summary = texts(o.optJSONObject("summary")),
             versionName = o.getString("versionName"),

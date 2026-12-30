@@ -1,6 +1,5 @@
 package eu.seidl.store.data
 
-import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -14,9 +13,9 @@ import kotlin.coroutines.coroutineContext
 /**
  * Downloads an app's APK into the cache and checks it against the catalogue's SHA-256. A file
  * that is already there and matches is used as it is (a retry costs nothing).
+ * [dir] is the store's own folder for them (in its cache).
  */
-class Downloader(context: Context) {
-    private val dir = File(context.cacheDir, "apk")
+class Downloader(private val dir: File) {
 
     class ChecksumMismatch : IOException("The download did not match the catalogue")
 
@@ -32,6 +31,7 @@ class Downloader(context: Context) {
         }
         val partial = File(dir, target.name + ".part")
         val connection = Http.open(URL(app.url))
+        var kept = false
         try {
             val code = connection.responseCode
             if (code != HttpURLConnection.HTTP_OK) throw IOException("HTTP $code")
@@ -45,6 +45,8 @@ class Downloader(context: Context) {
                         coroutineContext.ensureActive()
                         val n = input.read(buffer)
                         if (n < 0) break
+                        // More than the catalogue announced: not this file, and no reason to fill the phone.
+                        if (app.size > 0 && read + n > app.size) throw ChecksumMismatch()
                         out.write(buffer, 0, n)
                         digest.update(buffer, 0, n)
                         read += n
@@ -53,22 +55,31 @@ class Downloader(context: Context) {
                 }
             }
             val hash = digest.digest().toHex()
-            if (hash != app.sha256) {
-                partial.delete()
-                throw ChecksumMismatch()
-            }
+            if (hash != app.sha256) throw ChecksumMismatch()
             if (!partial.renameTo(target)) throw IOException("Could not keep the download")
+            kept = true
             onProgress(1f)
             target
         } finally {
             connection.disconnect()
+            if (!kept) partial.delete()
         }
     }
 
-    /** Drops downloads of other versions of the catalogue's apps (and anything unknown). */
-    fun cleanup(catalog: Catalog) {
-        val keep = catalog.apps.map { fileFor(it).name }.toSet()
-        dir.listFiles()?.forEach { if (it.name !in keep) it.delete() }
+    /** [packageName] is installed: its download has done its work. */
+    fun discard(packageName: String) {
+        dir.listFiles()?.forEach { if (it.name.startsWith("$packageName-")) it.delete() }
+    }
+
+    /**
+     * Drops every download but those of [wanted] (the apps still to be installed) and of the
+     * packages in [busy], whose download or install is running right now.
+     */
+    fun cleanup(wanted: List<CatalogApp>, busy: Set<String>) {
+        val keep = wanted.map { fileFor(it).name }.toSet()
+        dir.listFiles()?.forEach { file ->
+            if (file.name !in keep && file.name.substringBefore('-') !in busy) file.delete()
+        }
     }
 
     companion object {

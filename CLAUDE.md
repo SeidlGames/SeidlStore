@@ -53,6 +53,16 @@ publishing anything, and send agents in the app repositories there.**
   absent for Gradle and `publish.py`. Leak guards from the same hour: `tool/check_secrets.sh` as the
   pre-commit hook of this clone (`core.hooksPath tool/hooks`) and the first step of the
   Catalogue workflow; the rules are in WORKFLOW.md, "Secrets".
+- **30 December 2026, audit, version 0.1.3 (versionCode 4):** the installer checks package,
+  version, certificate and the checksum over the bytes it hands to Android, and trusts only the
+  store's own certificate in release builds; one install per package at a time; a refresh leaves
+  running downloads alone; an unanswered confirmation no longer locks the row, and a new try
+  abandons the old session (`InstallEvents.supersede`; the dialog is started with `CLEAR_TASK`,
+  else the old session's dialog comes back); "Update all" does the store last; downloads go once
+  installed. `notifications_asked` and `install_blocked_at` live in `store_device`, which the
+  backup leaves out. Checked on `store-fold` with the signed APK over the published 0.1.2: first
+  install, and the background worker updating an app silently (release and debug). Not checked:
+  0.1.2 updating itself to 0.1.3, a Samsung phone.
 - Debug builds take a test catalogue. Serve a folder holding an `apps.json` and the APKs
   (`python3 -m http.server 8765`), run `adb reverse tcp:8765 tcp:8765`, then
   `adb shell am start -n eu.seidl.store.debug/eu.seidl.store.MainActivity --es catalog_url http://127.0.0.1:8765/apps.json`
