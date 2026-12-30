@@ -1,0 +1,15 @@
+{
+  "id": "cats",
+  "package": "eu.seidl.cats",
+  "name": "Seidl Cats",
+  "summary": {
+    "en": "A diary for your cat: food, water, litter box and how she is, weighed and written down in seconds.",
+    "de": "Ein Tagebuch für deine Katze: Fressen, Wasser, Klo und wie es ihr geht, in Sekunden gewogen und eingetragen."
+  },
+  "repo": "../SeidlCats",
+  "build": {
+    "type": "gradle",
+    "task": "assembleRelease",
+    "apk": "app/build/outputs/apk/release/*.apk"
+  }
+}
