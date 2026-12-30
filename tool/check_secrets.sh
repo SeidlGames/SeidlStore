@@ -28,7 +28,8 @@ if [ -n "$names" ]; then
 fi
 if [ -n "$lines" ]; then
     echo "check_secrets: lines that set a password are $what:" >&2
-    echo "$lines" | sed 's/^/  /' >&2
+    # Where, never what: this output ends up in chats and in the public workflow log.
+    echo "$lines" | sed 's/=.*/= (value not shown)/; s/^/  /' >&2
     status=1
 fi
 [ $status -eq 0 ] && echo "check_secrets: no key or password $what"

@@ -129,8 +129,8 @@ left; `--apk FILE` publishes a given file (it is still inspected, signed if need
 | inspect | `aapt2 dump badging`: package, versionCode, versionName, minSdk | "the APK is X, the entry says Y": the `package` in `catalog/apps/<id>.json` or the app's `applicationId` is wrong |
 | sign | unsigned APK → `zipalign`, `apksigner sign` with the Seidl key; signed APK → kept | wrong password: run again; "key not found": restore `~/keys/seidlgames-upload.jks` |
 | verify | certificate SHA-256 == `catalog/signer.txt`; versionCode above the catalogue's | "signed with A, the Seidl key is B": the app's `keystore.properties` names another key. Never publish it: phones could not update. "versionCode N is not above": raise it (step 1) |
-| upload | `gh release create <id>-v<versionName>` with the APK | "release exists": raise the version. `--force` only replaces the asset of the same tag (avoid: phones that already downloaded it keep the old file) |
-| catalogue | upserts the entry, sets `updated` and `signer`, `git commit`, `git push origin HEAD:main` | push rejected: `git pull --rebase` in the Store repository, then `--skip-build` again, or push by hand |
+| upload | checks that GitHub's `main` has nothing this checkout lacks, then `gh release create <id>-v<versionName>` with the APK | "main has commits this checkout does not": `git pull --rebase` first, nothing was uploaded yet. "release exists": raise the version. `--force` only replaces the asset of the same tag (avoid: phones that already downloaded it keep the old file) |
+| catalogue | upserts the entry, sets `updated` and `signer`, `git commit`, `git push origin HEAD:main` | push rejected: the release and the local catalogue commit are done, so only `git pull --rebase && git push origin HEAD:main` in the Store repository is left. Stopped between upload and commit: the same command with `--apk dist/<the file>` goes on where it stopped |
 
 After every publish, `python3 -I tool/check_catalog.py` passes (CI runs it on each push).
 

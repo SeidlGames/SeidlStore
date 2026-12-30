@@ -247,9 +247,26 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def release_exists(tag: str) -> bool:
-    result = subprocess.run(["gh", "release", "view", tag, "--repo", GITHUB_REPO], text=True, capture_output=True)
-    return result.returncode == 0
+def release_assets(tag: str) -> dict[str, str] | None:
+    """The release's files with their digests ("sha256:…"), or None when there is no such release."""
+    result = subprocess.run(["gh", "api", f"repos/{GITHUB_REPO}/releases/tags/{tag}"], text=True, capture_output=True)
+    if result.returncode != 0:
+        return None
+    return {a["name"]: a.get("digest") or "" for a in json.loads(result.stdout)["assets"]}
+
+
+def check_newer(catalog: dict, app: dict, code: int, force: bool) -> None:
+    previous = next((a for a in catalog["apps"] if a["package"] == app["package"]), None)
+    if previous and code <= int(previous["versionCode"]) and not force:
+        die(f"versionCode {code} is not above the catalogue's {previous['versionCode']}: raise it in the app's build file")
+
+
+def check_pushable() -> None:
+    """Stops before anything is uploaded when the push at the end would be refused."""
+    run(["git", "fetch", "--quiet", "origin", "main"], cwd=ROOT)
+    behind = subprocess.run(["git", "merge-base", "--is-ancestor", "FETCH_HEAD", "HEAD"], cwd=ROOT)
+    if behind.returncode != 0:
+        die("GitHub's main has commits this checkout does not: git pull --rebase here first (nothing was uploaded)")
 
 
 def main() -> None:
@@ -287,6 +304,8 @@ def main() -> None:
         die(f"the APK is {info['package']}, the catalogue entry says {app['package']}")
     version, code = info["versionName"], info["versionCode"]
     print(f"{app['name']} {version} ({code}), minSdk {info['minSdk']}")
+    # Before signing, which writes to dist/: the file published under this version stays as it is.
+    check_newer(catalog, app, code, args.force)
 
     # 3. sign (if needed), into dist/
     DIST.mkdir(exist_ok=True)
@@ -324,9 +343,6 @@ def main() -> None:
         print(f"first publish: recording the signer {cert} in {SIGNER_FILE.relative_to(ROOT)}")
         if not args.dry_run:
             SIGNER_FILE.write_text(cert + "\n")
-    previous = next((a for a in catalog["apps"] if a["package"] == app["package"]), None)
-    if previous and code <= int(previous["versionCode"]) and not args.force:
-        die(f"versionCode {code} is not above the catalogue's {previous['versionCode']}: raise it in the app's build file")
 
     digest = sha256(asset)
     size = asset.stat().st_size
@@ -360,25 +376,39 @@ def main() -> None:
     # 5. upload
     notes = "\n\n".join(x for x in (args.notes_en, args.notes_de) if x) or f"{app['name']} {version} ({code})."
     notes += f"\n\nSHA-256 `{digest}`"
-    if release_exists(tag):
-        if not args.force:
+    if not args.no_push:
+        check_pushable()
+    assets = release_assets(tag)
+    if assets is not None:
+        if assets.get(asset.name) == f"sha256:{digest}":
+            print(f"release {tag} holds this very file already (an earlier run stopped after the upload)")
+        elif not args.force:
             die(f"release {tag} exists already; raise the version, or --force to replace its APK")
-        run(["gh", "release", "upload", tag, str(asset), "--repo", GITHUB_REPO, "--clobber"])
+        else:
+            run(["gh", "release", "upload", tag, str(asset), "--repo", GITHUB_REPO, "--clobber"])
     else:
         run(["gh", "release", "create", tag, str(asset), "--repo", GITHUB_REPO,
              "--title", f"{app['name']} {version}", "--notes", notes, "--latest=false"])
 
-    # 6. catalogue
+    # 6. catalogue, read again: another app may have been published while this one was built
+    catalog = load_catalog()
+    check_newer(catalog, app, code, args.force)
     catalog["apps"] = [a for a in catalog["apps"] if a["package"] != app["package"]] + [entry]
     catalog["apps"].sort(key=lambda a: a["id"])
     catalog["updated"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     catalog["signer"] = cert
-    CATALOG.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    run(["git", "add", str(CATALOG.relative_to(ROOT)), str(SIGNER_FILE.relative_to(ROOT))], cwd=ROOT)
-    run(["git", "commit", "-m", f"Catalogue: {app['name']} {version} ({code})"], cwd=ROOT)
+    partial = CATALOG.with_suffix(".json.tmp")
+    partial.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    partial.replace(CATALOG)
+    # Only these two files, whatever else is staged in this checkout: the commit becomes public.
+    paths = [str(CATALOG.relative_to(ROOT)), str(SIGNER_FILE.relative_to(ROOT))]
+    run(["git", "add", *paths], cwd=ROOT)
+    run(["git", "commit", "-m", f"Catalogue: {app['name']} {version} ({code})", "--", *paths], cwd=ROOT)
     if args.no_push:
         print("not pushed: the phones see the new version once main is pushed.")
     else:
+        print("If the push fails: the release and the local catalogue commit are done, only this is left: "
+              "git pull --rebase && git push origin HEAD:main")
         run(["git", "push", "origin", "HEAD:main"], cwd=ROOT)
         print(f"Published. Phones see {app['name']} {version} within a few minutes (GitHub's raw cache).")
     print(f"Release: https://github.com/{GITHUB_REPO}/releases/tag/{tag}")
