@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-30T23:35:39Z",
+  "updated": "2026-12-30T23:52:03Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
     {
@@ -108,19 +108,19 @@
       "package": "eu.seidl.recipes",
       "name": "Seidl Recipes",
       "summary": {
-        "en": "A plain recipe book for the week and the shopping list, shared with your household without a server.",
-        "de": "Ein schlichtes Rezeptbuch für die Woche und den Einkauf, mit dem Haushalt geteilt, ohne Server."
+        "en": "A plain recipe book for the week and the shopping list, shared live and encrypted with your household.",
+        "de": "Ein schlichtes Rezeptbuch für die Woche und den Einkauf, live und verschlüsselt mit dem Haushalt geteilt."
       },
-      "versionName": "0.3.1",
-      "versionCode": 4,
+      "versionName": "0.4.0",
+      "versionCode": 5,
       "minSdk": 33,
-      "size": 3340124,
-      "sha256": "0844755fe9a4e84aac3b544c528a43f233b6a3e091c440ea079a6c5e78160f42",
-      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/recipes-v0.3.1/SeidlRecipes-0.3.1-4.apk",
-      "released": "2026-12-30",
+      "size": 3750003,
+      "sha256": "971e194de74262e4abd7ea15b5b7e784592fadb04bbb76ae2d324a1a9dc84de4",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/recipes-v0.4.0/SeidlRecipes-0.4.0-5.apk",
+      "released": "2026-12-31",
       "changelog": {
-        "en": "The cloud backup works again however many photos you have: it keeps your recipes and settings, without photos. Photos still move in a direct phone-to-phone transfer and come back with a household merge. Photos no recipe uses any more are removed after 30 days. Also fixes the recipe beside the list showing the previous recipe's photo.",
-        "de": "Die Cloud-Sicherung klappt wieder, egal wie viele Fotos du hast: Sie enthält Rezepte und Einstellungen, ohne Fotos. Fotos kommen beim Umzug von Handy zu Handy und beim Abgleich im Haushalt mit. Fotos, die kein Rezept mehr verwendet, werden nach 30 Tagen entfernt. Dazu behoben: Das Rezept neben der Liste zeigte manchmal das Foto des vorigen Rezepts."
+        "en": "Shared recipe book: one recipe book on several phones, synced live and encrypted (Settings → Shared recipe book). The pantry is now shared; ticking and amounts in the shopping list count separately. Photos still come along with a nearby merge.",
+        "de": "Gemeinsames Rezeptbuch: ein Rezeptbuch auf mehreren Handys, live abgeglichen und verschlüsselt (Einstellungen → Gemeinsames Rezeptbuch). Der Vorrat ist jetzt gemeinsam; Abhaken und Menge im Einkauf zählen getrennt. Fotos kommen weiter beim Abgleich in der Nähe mit."
       }
     },
     {
