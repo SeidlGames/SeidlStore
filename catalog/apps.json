@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-30T22:27:10Z",
+  "updated": "2026-12-30T23:35:39Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
     {
@@ -11,16 +11,16 @@
         "en": "A diary for your cat: food, water, litter box and how she is, weighed and written down in seconds.",
         "de": "Ein Tagebuch für deine Katze: Fressen, Wasser, Klo und wie es ihr geht, in Sekunden gewogen und eingetragen."
       },
-      "versionName": "0.1.0",
-      "versionCode": 1,
+      "versionName": "0.2.0",
+      "versionCode": 2,
       "minSdk": 33,
-      "size": 2945681,
-      "sha256": "f64c6768fb597b8a8ba7c26c5f7759ab51253f8f973b8a1971b27a218cd9a099",
-      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/cats-v0.1.0/SeidlCats-0.1.0-1.apk",
-      "released": "2026-12-30",
+      "size": 3392633,
+      "sha256": "20756e5968cd94a85b880ca18a449736e8136be87a1b1e47e3dfcf7aaf195bf2",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/cats-v0.2.0/SeidlCats-0.2.0-2.apk",
+      "released": "2026-12-31",
       "changelog": {
-        "en": "First version: food and water by weight, litter box, accidents, diary, history, a report for the vet and a reminder for the next plate. Everything stays on this phone.",
-        "de": "Erste Version: Fressen und Wasser nach Gewicht, Klo, Daneben, Tagebuch, Verlauf, Bericht für die Tierärztin und Erinnerung an den nächsten Teller. Alles bleibt auf diesem Handy."
+        "en": "Who takes care? Keep the diary together on several phones, live and encrypted: invite with a QR code, every entry shows who made it, and the plate reminder follows whoever changed it. Uses the internet only for a shared diary. Photos stay on the phone that took them.",
+        "de": "Wer kümmert sich? Führt das Tagebuch gemeinsam auf mehreren Handys, live und verschlüsselt: einladen mit QR-Code, jeder Eintrag zeigt, von wem er ist, und die Erinnerung an den Teller richtet sich danach, wer getauscht hat. Internet nur für ein gemeinsames Tagebuch. Fotos bleiben auf dem Handy, das sie gemacht hat."
       }
     },
     {
