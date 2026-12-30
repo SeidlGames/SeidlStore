@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-30T16:27:32Z",
+  "updated": "2026-12-30T17:21:52Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
     {
@@ -91,16 +91,16 @@
         "en": "A plain recipe book for the week and the shopping list, shared with your household without a server.",
         "de": "Ein schlichtes Rezeptbuch für die Woche und den Einkauf, mit dem Haushalt geteilt, ohne Server."
       },
-      "versionName": "0.2.0",
-      "versionCode": 2,
+      "versionName": "0.3.0",
+      "versionCode": 3,
       "minSdk": 33,
-      "size": 3057434,
-      "sha256": "a5d60ce8cfcf37df8117a3103f314f1775c658e4311118d10dcaef0967cd7d5c",
-      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/recipes-v0.2.0/SeidlRecipes-0.2.0-2.apk",
-      "released": "2026-12-13",
+      "size": 3340124,
+      "sha256": "a192dd91bed75eb18efde2320bfd19fc9f6563dadad4888ee2c08f21d59c3f03",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/recipes-v0.3.0/SeidlRecipes-0.3.0-3.apk",
+      "released": "2026-12-30",
       "changelog": {
-        "en": "Order in the shop: drag the shopping list's sections into the order of your supermarket.",
-        "de": "Reihenfolge im Geschäft: die Bereiche der Einkaufsliste so ziehen, wie dein Supermarkt aufgeteilt ist."
+        "en": "Add a recipe from photos or screenshots, handwritten ones too; see estimated calories and macros per portion; rate recipes with 0 to 5 stars. Also fixes for swiping, household syncing and recipe files.",
+        "de": "Rezepte vom Foto oder Screenshot übernehmen, auch handgeschriebene; geschätzte Kalorien und Makros pro Portion; Rezepte mit 0 bis 5 Sternen bewerten. Dazu Korrekturen beim Wischen, beim Abgleich im Haushalt und bei Rezeptdateien."
       }
     },
     {
