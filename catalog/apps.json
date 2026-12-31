@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-30T23:52:03Z",
+  "updated": "2026-12-31T08:37:02Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
     {
@@ -111,16 +111,16 @@
         "en": "A plain recipe book for the week and the shopping list, shared live and encrypted with your household.",
         "de": "Ein schlichtes Rezeptbuch für die Woche und den Einkauf, live und verschlüsselt mit dem Haushalt geteilt."
       },
-      "versionName": "0.4.0",
-      "versionCode": 5,
+      "versionName": "0.5.0",
+      "versionCode": 6,
       "minSdk": 33,
-      "size": 3750003,
-      "sha256": "971e194de74262e4abd7ea15b5b7e784592fadb04bbb76ae2d324a1a9dc84de4",
-      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/recipes-v0.4.0/SeidlRecipes-0.4.0-5.apk",
+      "size": 3799155,
+      "sha256": "60a402819131033c1772516286778a4c9029ea28e78f9119b149e7d81b450de8",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/recipes-v0.5.0/SeidlRecipes-0.5.0-6.apk",
       "released": "2026-12-31",
       "changelog": {
-        "en": "Shared recipe book: one recipe book on several phones, synced live and encrypted (Settings → Shared recipe book). The pantry is now shared; ticking and amounts in the shopping list count separately. Photos still come along with a nearby merge.",
-        "de": "Gemeinsames Rezeptbuch: ein Rezeptbuch auf mehreren Handys, live abgeglichen und verschlüsselt (Einstellungen → Gemeinsames Rezeptbuch). Der Vorrat ist jetzt gemeinsam; Abhaken und Menge im Einkauf zählen getrennt. Fotos kommen weiter beim Abgleich in der Nähe mit."
+        "en": "Photos now travel in the shared recipe book: encrypted on the phone, each photo stored once and loaded only when a recipe needs it (by default on Wi-Fi only; the switch is on the shared recipe book page). Your photos go up by themselves. Free storage and the month's downloads show from 80 %. The nearby merge stays.",
+        "de": "Fotos kommen jetzt im gemeinsamen Rezeptbuch mit: verschlüsselt auf dem Handy, jedes Foto nur einmal gespeichert und nur geladen, wenn ein Rezept es braucht (standardmäßig nur im WLAN; der Schalter ist auf der Seite des Rezeptbuchs). Deine Fotos gehen von selbst hoch. Freier Speicher und Monatsmenge werden ab 80 % angezeigt. Der Abgleich in der Nähe bleibt."
       }
     },
     {
