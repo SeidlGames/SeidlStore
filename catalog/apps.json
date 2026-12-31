@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-31T10:25:38Z",
+  "updated": "2026-12-31T10:41:47Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
     {
@@ -111,16 +111,16 @@
         "en": "A plain recipe book for the week and the shopping list, shared live and encrypted with your household.",
         "de": "Ein schlichtes Rezeptbuch für die Woche und den Einkauf, live und verschlüsselt mit dem Haushalt geteilt."
       },
-      "versionName": "0.5.0",
-      "versionCode": 6,
+      "versionName": "0.6.0",
+      "versionCode": 7,
       "minSdk": 33,
-      "size": 3799155,
-      "sha256": "60a402819131033c1772516286778a4c9029ea28e78f9119b149e7d81b450de8",
-      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/recipes-v0.5.0/SeidlRecipes-0.5.0-6.apk",
+      "size": 3881075,
+      "sha256": "f20ba89ed698e75d45ef501538b77a48b0f8c4e4e5e4b89900480bb5df8354f3",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/recipes-v0.6.0/SeidlRecipes-0.6.0-7.apk",
       "released": "2026-12-31",
       "changelog": {
-        "en": "Photos now travel in the shared recipe book: encrypted on the phone, each photo stored once and loaded only when a recipe needs it (by default on Wi-Fi only; the switch is on the shared recipe book page). Your photos go up by themselves. Free storage and the month's downloads show from 80 %. The nearby merge stays.",
-        "de": "Fotos kommen jetzt im gemeinsamen Rezeptbuch mit: verschlüsselt auf dem Handy, jedes Foto nur einmal gespeichert und nur geladen, wenn ein Rezept es braucht (standardmäßig nur im WLAN; der Schalter ist auf der Seite des Rezeptbuchs). Deine Fotos gehen von selbst hoch. Freier Speicher und Monatsmenge werden ab 80 % angezeigt. Der Abgleich in der Nähe bleibt."
+        "en": "Shopping ideas: the bulb in Shopping shows what you typed in by hand, often and recently added, from every phone of the book; one tap puts it back on the list, typos can be hidden. With a shared recipe book, \"What shall we cook?\" now works over the book: each swipes when they like, a match appears as soon as both said yes, and you see who still has to swipe; no nearby connection needed. Categories on top while swiping, several at once. Nearby: clear hints on what to do instead of technical codes. Phones still on 0.5.0 keep syncing and join the swiping after their update.",
+        "de": "Ideen für den Einkauf: die Glühbirne im Einkauf zeigt, was ihr selbst dazugeschrieben habt, oft und zuletzt hinzugefügt, von allen Handys des Rezeptbuchs; ein Tipp setzt es wieder auf die Liste, Tippfehler lassen sich ausblenden. Mit gemeinsamem Rezeptbuch geht „Was kochen wir?“ jetzt übers Rezeptbuch: jeder wischt, wann er will, ein Treffer erscheint, sobald beide ja gesagt haben, und ihr seht, wer noch wischen muss; ohne Verbindung in der Nähe. Kategorien oben beim Wischen, auch mehrere. In der Nähe: verständliche Hinweise, was zu tun ist, statt technischer Codes. Handys mit 0.5.0 gleichen weiter ab und wischen nach ihrem Update mit."
       }
     },
     {
