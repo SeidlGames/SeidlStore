@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-31T08:37:02Z",
+  "updated": "2026-12-31T10:25:38Z",
   "signer": "926e4ae4b04f2ad9748af2dca6446c14d2f8a6c8b80b713c2f77f08754fd4a58",
   "apps": [
     {
@@ -11,16 +11,16 @@
         "en": "A diary for your cat: food, water, litter box and how she is, weighed and written down in seconds.",
         "de": "Ein Tagebuch für deine Katze: Fressen, Wasser, Klo und wie es ihr geht, in Sekunden gewogen und eingetragen."
       },
-      "versionName": "0.2.0",
-      "versionCode": 2,
+      "versionName": "0.3.0",
+      "versionCode": 3,
       "minSdk": 33,
-      "size": 3392633,
-      "sha256": "20756e5968cd94a85b880ca18a449736e8136be87a1b1e47e3dfcf7aaf195bf2",
-      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/cats-v0.2.0/SeidlCats-0.2.0-2.apk",
+      "size": 3458169,
+      "sha256": "391da7dce1015d3f6e6525b4727e4ad7bbfc767193ee52f95882874cfd0bd7d9",
+      "url": "https://github.com/SeidlGames/SeidlStore/releases/download/cats-v0.3.0/SeidlCats-0.3.0-3.apk",
       "released": "2026-12-31",
       "changelog": {
-        "en": "Who takes care? Keep the diary together on several phones, live and encrypted: invite with a QR code, every entry shows who made it, and the plate reminder follows whoever changed it. Uses the internet only for a shared diary. Photos stay on the phone that took them.",
-        "de": "Wer kümmert sich? Führt das Tagebuch gemeinsam auf mehreren Handys, live und verschlüsselt: einladen mit QR-Code, jeder Eintrag zeigt, von wem er ist, und die Erinnerung an den Teller richtet sich danach, wer getauscht hat. Internet nur für ein gemeinsames Tagebuch. Fotos bleiben auf dem Handy, das sie gemacht hat."
+        "en": "Dry food, wet food and treats are now three different things. Dry food works as before, with leftovers and the reminder. Wet food has its own button and counts as eaten up; add what was left only when there is something. Treats are counted in pieces, one tap each. Entries made as a plate can be turned into wet food or treats: open the entry. A time and reminder can be set for dry and wet food separately. Please update every phone that shares the diary.",
+        "de": "Trockenfutter, Nassfutter und Leckerli sind jetzt drei verschiedene Dinge. Trockenfutter geht wie bisher, mit Rest und Erinnerung. Nassfutter hat einen eigenen Knopf und zählt als aufgefressen; einen Rest tragt ihr nur ein, wenn es einen gibt. Leckerli zählen in Stück, ein Antippen pro Stück. Als Teller eingetragenes Nassfutter oder Leckerli lässt sich umwandeln: Eintrag öffnen. Zeit und Erinnerung stellt ihr für Trocken- und Nassfutter getrennt ein. Bitte jedes Handy aktualisieren, das am Tagebuch teilnimmt."
       }
     },
     {
